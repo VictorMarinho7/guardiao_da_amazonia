@@ -1,0 +1,509 @@
+[gd_scene format=3 uid="uid://co0vn6acpboi5"]
+
+[ext_resource type="Script" uid="uid://dx2lgxh0svbvh" path="res://scripts/main.gd" id="1_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://c4qf18eb54dt" path="res://scenes/player.tscn" id="1_o5qli"]
+[ext_resource type="Texture2D" uid="uid://yolx11rg5w4e" path="res://assets/characters/player/protagonista_comum.png" id="2_5q0nq"]
+[ext_resource type="Texture2D" uid="uid://8ilhk0ik33x0" path="res://assets/environment/cenario_principalv2.png" id="2_jbj1t"]
+[ext_resource type="Texture2D" uid="uid://cy7qicfk2r7e5" path="res://assets/characters/player/protagonista_feliz-pedidocorreto.png" id="3_dgi5k"]
+[ext_resource type="Script" uid="uid://bk82w42380bx5" path="res://scripts/customer_manager.gd" id="3_o6xl0"]
+[ext_resource type="Texture2D" uid="uid://b711d1xau68b7" path="res://assets/characters/player/protagonista_confuso-pedidoerrado.png" id="4_j8jky"]
+[ext_resource type="PackedScene" uid="uid://cgbatd6pmmjns" path="res://scenes/customer.tscn" id="4_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://b0dnhnoxsrmgp" path="res://scenes/food_stall_graos.tscn" id="5_tefeu"]
+[ext_resource type="PackedScene" uid="uid://gl3rdftktetn" path="res://scenes/food_stall_proteinas.tscn" id="6_85g3d"]
+[ext_resource type="PackedScene" uid="uid://c8f555vx1fbti" path="res://scenes/food_stall_frutas.tscn" id="7_choun"]
+[ext_resource type="PackedScene" uid="uid://clfnd5pd8j7h" path="res://scenes/ui/stall_menu.tscn" id="7_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://coivd8p5dre26" path="res://scenes/food_stall_peixes.tscn" id="8_trceg"]
+[ext_resource type="PackedScene" uid="uid://cg4amd5f5nfcs" path="res://scenes/food_stall_hortalicas.tscn" id="9_a8y0u"]
+[ext_resource type="PackedScene" uid="uid://bqcquurp2rgo5" path="res://scenes/sauim.tscn" id="9_ya4ey"]
+[ext_resource type="Script" uid="uid://bw73ddscyt8xe" path="res://scripts/camera_2d.gd" id="11_2f3dj"]
+[ext_resource type="Texture2D" uid="uid://brqm4581q6vpf" path="res://assets/ui/contador_de_pedidos.png" id="12_yc10j"]
+[ext_resource type="PackedScene" uid="uid://5jr37taxegd8" path="res://scenes/tree.tscn" id="14_a8y0u"]
+[ext_resource type="Script" uid="uid://bjv1pic2ia0v0" path="res://scripts/painel_feedback.gd" id="14_y6deb"]
+[ext_resource type="PackedScene" uid="uid://cqf32qmcgeaek" path="res://scenes/large_shrub.tscn" id="15_jkv2x"]
+[ext_resource type="Texture2D" uid="uid://bc062co8jy43" path="res://assets/ui/balao_pedido_correto.webp" id="15_og1vs"]
+[ext_resource type="Texture2D" uid="uid://nubo7j5w4vgw" path="res://assets/ui/cronometro_contador.webp" id="16_2f3dj"]
+[ext_resource type="Texture2D" uid="uid://bnwdridiic0ns" path="res://assets/ui/balao_pedido_errado.webp" id="16_2wyq8"]
+[ext_resource type="PackedScene" uid="uid://bi57r0uq1ulcr" path="res://scenes/small_shrub.tscn" id="16_jbj1t"]
+[ext_resource type="Texture2D" uid="uid://bb1nhkibh50a2" path="res://assets/ui/roda_analogico.webp" id="16_vxglm"]
+[ext_resource type="Texture2D" uid="uid://c4kd0s87l2lwt" path="res://assets/ui/bola_analogico.webp" id="17_2f3dj"]
+[ext_resource type="PackedScene" uid="uid://c0f8sbv5wlfgd" path="res://scenes/boat_1.tscn" id="17_muem4"]
+[ext_resource type="Texture2D" uid="uid://cx3pbderriw6c" path="res://assets/ui/botao_interacao.webp" id="18_2wyq8"]
+[ext_resource type="PackedScene" uid="uid://348ljwumcxds" path="res://scenes/boat_2.tscn" id="18_dp3eg"]
+[ext_resource type="PackedScene" uid="uid://d3fnegu5rcywc" path="res://scenes/flor_1.tscn" id="19_0ld40"]
+[ext_resource type="Texture2D" uid="uid://dwgq3nbprv052" path="res://assets/ui/bola_analogico_interagida.png" id="20_fv21b"]
+[ext_resource type="PackedScene" uid="uid://clfkthscx8jfw" path="res://scenes/flor_2.tscn" id="20_gqmmt"]
+[ext_resource type="Texture2D" uid="uid://xeh1yevpvie6" path="res://assets/ui/botao_interacao_interagido.png" id="21_yq6so"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6jpmr"]
+size = Vector2(1280, 3)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j5e2u"]
+size = Vector2(3, 723)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shn1o"]
+bg_color = Color(2.4065375e-06, 0.5836992, 0.18248549, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_k4pr2"]
+texture = ExtResource("16_vxglm")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3nqnr"]
+texture = ExtResource("17_2f3dj")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_yq6so"]
+texture = ExtResource("16_vxglm")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fv21b"]
+texture = ExtResource("20_fv21b")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_6jpmr"]
+radius = 60.69
+
+[node name="Main" type="Node2D" unique_id=1585817983]
+position = Vector2(-652, -324)
+script = ExtResource("1_jyhfs")
+reaction_normal = ExtResource("2_5q0nq")
+reaction_happy = ExtResource("3_dgi5k")
+reaction_confused = ExtResource("4_j8jky")
+debug_start_completed_orders = 19
+
+[node name="Background" type="Sprite2D" parent="." unique_id=987169336]
+position = Vector2(1288, 725)
+scale = Vector2(2, 2)
+texture = ExtResource("2_jbj1t")
+
+[node name="MapBounds" type="StaticBody2D" parent="." unique_id=1758056103]
+
+[node name="Top" type="CollisionShape2D" parent="MapBounds" unique_id=1932699490]
+position = Vector2(633, 5)
+shape = SubResource("RectangleShape2D_6jpmr")
+
+[node name="Bottom" type="CollisionShape2D" parent="MapBounds" unique_id=232410331]
+position = Vector2(1527, 1448)
+shape = SubResource("RectangleShape2D_6jpmr")
+
+[node name="Left" type="CollisionShape2D" parent="MapBounds" unique_id=1210911102]
+position = Vector2(5, 1096)
+shape = SubResource("RectangleShape2D_j5e2u")
+
+[node name="Right" type="CollisionShape2D" parent="MapBounds" unique_id=806831666]
+position = Vector2(2559, 922)
+shape = SubResource("RectangleShape2D_j5e2u")
+
+[node name="StallGraos" parent="." unique_id=1506693563 instance=ExtResource("5_tefeu")]
+position = Vector2(476, 695)
+scale = Vector2(2, 2)
+
+[node name="StallProteinas" parent="." unique_id=927631760 instance=ExtResource("6_85g3d")]
+position = Vector2(1979, 698)
+scale = Vector2(2, 2)
+
+[node name="StallFrutas" parent="." unique_id=862595926 instance=ExtResource("7_choun")]
+z_index = 1
+z_as_relative = false
+y_sort_enabled = true
+position = Vector2(959, 1022)
+scale = Vector2(2, 2)
+
+[node name="StallPeixes" parent="." unique_id=423651368 instance=ExtResource("8_trceg")]
+position = Vector2(1304, 418)
+scale = Vector2(2, 2)
+
+[node name="StallHortalicas" parent="." unique_id=1015103205 instance=ExtResource("9_a8y0u")]
+position = Vector2(2263, 1040)
+scale = Vector2(2, 2)
+
+[node name="CustomerManager" type="Node2D" parent="." unique_id=271694328]
+script = ExtResource("3_o6xl0")
+customer_scene = ExtResource("4_tbgi4")
+
+[node name="CustomerRoute" type="Node2D" parent="CustomerManager" unique_id=60407542]
+
+[node name="EntryPoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=1691067514]
+position = Vector2(58, 461)
+
+[node name="ServicePoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=487254131]
+position = Vector2(654, 465)
+
+[node name="ExitPoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=1987930566]
+position = Vector2(1211, 459)
+
+[node name="WanderPoints" type="Node2D" parent="CustomerManager/CustomerRoute" unique_id=1727073134]
+
+[node name="Player" parent="." unique_id=763460162 instance=ExtResource("1_o5qli")]
+position = Vector2(920, 495)
+speed = 300.0
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=113745845]
+position = Vector2(-10.666667, 18.666666)
+zoom = Vector2(0.5, 0.5)
+limit_left = 0
+limit_top = 0
+limit_right = 1286
+limit_bottom = 720
+script = ExtResource("11_2f3dj")
+map_bounds_path = NodePath("../../MapBounds")
+
+[node name="Sauim" parent="." unique_id=949723418 instance=ExtResource("9_ya4ey")]
+z_index = 10
+follow_speed = 450.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1978717095]
+
+[node name="HUDRoot" type="Control" parent="HUD" unique_id=1606374869]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PainelFeedback" type="Control" parent="HUD/HUDRoot" unique_id=484895834]
+anchors_preset = 0
+offset_left = 648.0
+offset_top = 116.0
+offset_right = 688.0
+offset_bottom = 156.0
+script = ExtResource("14_y6deb")
+tex_correto = ExtResource("15_og1vs")
+tex_errado = ExtResource("16_2wyq8")
+
+[node name="Fundo" type="TextureRect" parent="HUD/HUDRoot/PainelFeedback" unique_id=1508895627]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("15_og1vs")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="Texto" type="Label" parent="HUD/HUDRoot/PainelFeedback" unique_id=42690521]
+layout_mode = 0
+offset_left = -39.0
+offset_top = 9.0
+offset_right = 78.0
+offset_bottom = 32.0
+
+[node name="MissionBar" type="Panel" parent="HUD/HUDRoot" unique_id=1449468800]
+layout_mode = 1
+offset_left = 119.0
+offset_top = 30.0
+offset_right = 357.0
+offset_bottom = 115.0
+
+[node name="Frame" type="TextureRect" parent="HUD/HUDRoot/MissionBar" unique_id=1012682952]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("12_yc10j")
+expand_mode = 1
+stretch_mode = 2
+
+[node name="OrderText" type="Label" parent="HUD/HUDRoot/MissionBar" unique_id=1015130619]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 7.0
+offset_right = 233.0
+offset_bottom = 30.0
+text = "Pedido: Aguardando cliente..."
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="MissionProgress" type="ProgressBar" parent="HUD/HUDRoot/MissionBar" unique_id=1786051149]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.051
+anchor_top = 0.413
+anchor_right = 0.949
+anchor_bottom = 0.555
+offset_left = -0.13800049
+offset_top = -1.1049995
+offset_right = -0.13800049
+offset_bottom = 3.8250008
+theme_override_font_sizes/font_size = 9
+theme_override_styles/fill = SubResource("StyleBoxFlat_shn1o")
+max_value = 26.0
+value = 26.0
+
+[node name="ProgressText" type="Label" parent="HUD/HUDRoot/MissionBar" unique_id=1896558135]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 10.0
+offset_top = 53.0
+offset_right = 114.0
+offset_bottom = 76.0
+text = "Pedidos: 0/26"
+
+[node name="PlayerReactionPanel" type="Control" parent="HUD/HUDRoot" unique_id=1985925645]
+anchors_preset = 0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 115.0
+offset_bottom = 115.0
+
+[node name="ReactionFrame" type="TextureRect" parent="HUD/HUDRoot/PlayerReactionPanel" unique_id=18022013]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="PlayerReaction" type="TextureRect" parent="HUD/HUDRoot/PlayerReactionPanel" unique_id=1781023162]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InventoryLabel" type="Label" parent="HUD/HUDRoot" unique_id=1315804783]
+visible = false
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 183.0
+offset_bottom = 54.0
+theme_override_font_sizes/font_size = 24
+text = "Mochila: vazia"
+
+[node name="InventorySlots" type="HBoxContainer" parent="HUD/HUDRoot" unique_id=355127905]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 10.0
+offset_right = 750.0
+offset_bottom = 62.0
+theme_override_constants/separation = 6
+
+[node name="Slot1" type="Button" parent="HUD/HUDRoot/InventorySlots" unique_id=261669125]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 40
+expand_icon = true
+
+[node name="Slot2" type="Button" parent="HUD/HUDRoot/InventorySlots" unique_id=1117380457]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 40
+expand_icon = true
+
+[node name="Slot3" type="Button" parent="HUD/HUDRoot/InventorySlots" unique_id=1780700706]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 40
+expand_icon = true
+
+[node name="TimeScore" type="Control" parent="HUD/HUDRoot" unique_id=72465669]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -128.0
+offset_bottom = 85.0
+grow_horizontal = 0
+
+[node name="TextureRect" type="TextureRect" parent="HUD/HUDRoot/TimeScore" unique_id=531956921]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.39100003
+anchor_top = 0.35300002
+anchor_right = 0.609
+anchor_bottom = 1.353
+offset_left = 0.04800415
+offset_top = -0.005001068
+offset_right = 0.04799652
+offset_bottom = -0.005004883
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("16_2f3dj")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="TimerLabel" type="Label" parent="HUD/HUDRoot/TimeScore/TextureRect" unique_id=940085807]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.186
+anchor_right = -0.181
+offset_left = 79.80798
+offset_top = 9.0
+offset_right = 133.16798
+offset_bottom = 37.0
+theme_override_font_sizes/font_size = 20
+text = "01:30"
+paragraph_separator = "\\nentas para finanças pe"
+
+[node name="ScoreLabel" type="Label" parent="HUD/HUDRoot/TimeScore/TextureRect" unique_id=1161228309]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = -0.15
+anchor_right = 0.389
+offset_left = 12.0
+offset_top = 60.75
+offset_right = 75.0
+offset_bottom = 76.0
+theme_override_font_sizes/font_size = 20
+text = "0"
+
+[node name="MobileControls" type="Control" parent="HUD/HUDRoot" unique_id=1115643918]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MoveJoystick" type="VirtualJoystick" parent="HUD/HUDRoot/MobileControls" unique_id=697043148]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -210.0
+offset_right = 210.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme_override_styles/normal_joystick = SubResource("StyleBoxTexture_k4pr2")
+theme_override_styles/normal_tip = SubResource("StyleBoxTexture_3nqnr")
+theme_override_styles/pressed_joystick = SubResource("StyleBoxTexture_yq6so")
+theme_override_styles/pressed_tip = SubResource("StyleBoxTexture_fv21b")
+joystick_size = 179.0
+tip_size = 95.0
+deadzone_ratio = 0.15
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"
+
+[node name="InteractContainer" type="Control" parent="HUD/HUDRoot/MobileControls" unique_id=954693485]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="InteractButton" type="TouchScreenButton" parent="HUD/HUDRoot/MobileControls/InteractContainer" unique_id=73695143]
+position = Vector2(-203, -187)
+scale = Vector2(1.5, 1.5)
+texture_normal = ExtResource("18_2wyq8")
+texture_pressed = ExtResource("21_yq6so")
+shape = SubResource("CircleShape2D_6jpmr")
+action = "interact"
+
+[node name="OrderPointsLabel" type="Label" parent="HUD/HUDRoot" unique_id=2066099219]
+visible = false
+layout_mode = 0
+offset_right = 141.0
+offset_bottom = 23.0
+text = "Valor do pedido: --"
+
+[node name="ResultPanel" type="PanelContainer" parent="HUD/HUDRoot" unique_id=130765107]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 200.0
+offset_right = 890.0
+offset_bottom = 500.0
+
+[node name="ResultContent" type="VBoxContainer" parent="HUD/HUDRoot/ResultPanel" unique_id=2028995492]
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=1076895415]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Resultado"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RestartButton" type="Button" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=759813473]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Jogar novamente"
+
+[node name="StallMenu" parent="." unique_id=1987879512 groups=["stall_menu"] instance=ExtResource("7_o6xl0")]
+visible = false
+
+[node name="Tree" parent="." unique_id=1571071575 instance=ExtResource("14_a8y0u")]
+position = Vector2(124, 281)
+
+[node name="Tree2" parent="." unique_id=2024215369 instance=ExtResource("14_a8y0u")]
+position = Vector2(2443, 282)
+
+[node name="Tree3" parent="." unique_id=617497448 instance=ExtResource("14_a8y0u")]
+position = Vector2(187, 1271)
+
+[node name="Customer" parent="." unique_id=195256673 instance=ExtResource("4_tbgi4")]
+position = Vector2(458, 1200)
+is_ambient = true
+
+[node name="Customer2" parent="." unique_id=1554272385 instance=ExtResource("4_tbgi4")]
+position = Vector2(849, 691)
+is_ambient = true
+
+[node name="Customer3" parent="." unique_id=1136422596 instance=ExtResource("4_tbgi4")]
+position = Vector2(1647, 637)
+is_ambient = true
+
+[node name="Customer4" parent="." unique_id=239198871 instance=ExtResource("4_tbgi4")]
+position = Vector2(1852, 1203)
+is_ambient = true
+
+[node name="LargeShrub" parent="." unique_id=1968253819 instance=ExtResource("15_jkv2x")]
+position = Vector2(1534, 1105)
+
+[node name="SmallShrub" parent="." unique_id=1875633331 instance=ExtResource("16_jbj1t")]
+position = Vector2(667, 1251)
+
+[node name="Boat1" parent="." unique_id=403894903 instance=ExtResource("17_muem4")]
+position = Vector2(453, 244)
+scale = Vector2(2, 2)
+
+[node name="Boat2" parent="." unique_id=678415391 instance=ExtResource("18_dp3eg")]
+position = Vector2(1213, 111)
+scale = Vector2(2, 2)
+
+[node name="Boat3" parent="." unique_id=63058636 instance=ExtResource("17_muem4")]
+position = Vector2(1774.0001, 319)
+rotation = 6.2879663
+scale = Vector2(2, 2)
+
+[node name="Flor1" parent="." unique_id=1271467739 instance=ExtResource("19_0ld40")]
+position = Vector2(358, 805)
+
+[node name="Flor2" parent="." unique_id=817435657 instance=ExtResource("19_0ld40")]
+position = Vector2(598, 806)
+
+[node name="Flor3" parent="." unique_id=1337670688 instance=ExtResource("20_gqmmt")]
+position = Vector2(1190, 529)
+
+[node name="Flor4" parent="." unique_id=1269434928 instance=ExtResource("20_gqmmt")]
+position = Vector2(1427, 531)
+
+[node name="Flor5" parent="." unique_id=1649328192 instance=ExtResource("19_0ld40")]
+position = Vector2(1861, 803)
+
+[node name="Flor6" parent="." unique_id=1191965941 instance=ExtResource("20_gqmmt")]
+position = Vector2(2102, 807)
+
+[node name="Flor7" parent="." unique_id=654099711 instance=ExtResource("20_gqmmt")]
+position = Vector2(844, 1137)
+
+[node name="Flor8" parent="." unique_id=883033775 instance=ExtResource("19_0ld40")]
+position = Vector2(1084, 1135)
+
+[node name="Flor9" parent="." unique_id=2109229742 instance=ExtResource("19_0ld40")]
+position = Vector2(2147, 1152)
+
+[node name="Flor10" parent="." unique_id=1444550839 instance=ExtResource("20_gqmmt")]
+position = Vector2(2387, 1154)

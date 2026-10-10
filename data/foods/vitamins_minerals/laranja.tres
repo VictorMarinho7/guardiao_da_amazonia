@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://dxgr2g08lx8vf"]
+
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_uvjy8"]
+[ext_resource type="Texture2D" uid="uid://ogi3dtyyd5d1" path="res://data/foods/foods.png" id="1_wjcle"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wb10c"]
+atlas = ExtResource("1_wjcle")
+region = Rect2(134, 134, 28, 29)
+
+[resource]
+script = ExtResource("1_uvjy8")
+item_name = "Laranja"
+icon = SubResource("AtlasTexture_wb10c")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

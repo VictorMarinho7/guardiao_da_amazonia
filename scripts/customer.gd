@@ -1,0 +1,777 @@
+class_name Customer
+extends CharacterBody2D
+
+
+signal reached_service
+signal order_completed
+signal customer_exited
+
+
+enum State {
+	INACTIVE,
+	ENTERING,
+	WANDERING,
+	SOCIALIZING,
+	CHATTING,
+	GOING_TO_SERVICE,
+	WAITING_FOR_ORDER,
+	THANKING,
+	LEAVING
+}
+
+
+# =========================================================
+# CONFIGURAÇÕES
+# =========================================================
+
+@export_category("Comportamento")
+
+@export var is_ambient: bool = false # Se verdadeiro, é um NPC de cenário
+
+@export var wander_radius: float = 120.0 # Distância máxima do passeio
+
+@export var requested_items: Array[String] = []
+
+@export var speed: float = 90.0
+
+@export var client_variations: Array[SpriteFrames] = []
+
+
+# =========================================================
+# REFERÊNCIAS
+# =========================================================
+
+@onready var client_sprite: AnimatedSprite2D = \
+	$ClientSprite
+
+@onready var order_label: Label = \
+	$OrderLabel
+
+@onready var message_label: Label = \
+	$MessageLabel
+
+@onready var interaction_collision: CollisionShape2D = \
+	$InteractionArea/CollisionShape2D
+
+
+# =========================================================
+# ESTADO
+# =========================================================
+
+var wander_timeout: float = 0.0 # NOVO: Controla se o NPC ficou preso
+
+var initial_spawn_position: Vector2 # NOVO: Guarda o local de origem
+
+var current_state: State = \
+	State.INACTIVE
+
+var service_position: Vector2
+
+var exit_position: Vector2
+
+var completed: bool = false
+
+var message_version: int = 0
+
+# -- NOVAS VARIÁVEIS PARA O PASSEIO --
+var wander_target: Vector2
+
+var wanders_left: int = 0
+
+var socialize_timer: float = 0.0
+
+# Resultado da última entrega.
+var last_delivery_had_spoiled_food: bool = false
+
+var last_spoiled_foods: Array[FoodData] = []
+
+# -- NOVAS VARIÁVEIS PARA CONVERSA EM DUPLA --
+var chat_partner: Customer = null
+var chat_timer: float = 0.0
+var chat_cooldown: float = 0.0 # Tempo para evitar que conversem de novo no mesmo segundo
+
+
+# =========================================================
+# INICIALIZAÇÃO
+# =========================================================
+
+func _ready() -> void:
+	add_to_group("customers") # NOVO: Registra o NPC no grupo
+	
+	select_random_client()
+	order_label.visible = false
+	message_label.text = ""
+	interaction_collision.disabled = true
+	
+	initial_spawn_position = global_position # Salva onde ele foi colocado
+
+	if is_ambient:
+		# Se for figurante, já inicia o loop de passeio
+		wanders_left = randi_range(2, 5)
+		start_wandering()
+	else:
+		play_animation(&"idle")
+
+
+# =========================================================
+# ESTADOS
+# =========================================================
+
+func _physics_process(delta: float) -> void:
+	# Reduz o tempo de espera para uma nova conversa
+	if chat_cooldown > 0.0:
+		chat_cooldown -= delta
+
+	match current_state:
+		State.ENTERING, State.WANDERING:
+			# Se pode conversar, tenta achar um parceiro perto
+			if chat_cooldown <= 0.0 and try_find_chat_partner():
+				return # Interrompe o movimento pois entrou no estado CHATTING
+			
+			move_towards_position(wander_target)
+			wander_timeout -= delta
+			
+			if global_position.distance_to(wander_target) <= 4.0 or wander_timeout <= 0.0:
+				start_socializing()
+
+		State.SOCIALIZING:
+			# Pode começar uma conversa mesmo se estiver parado observando
+			if chat_cooldown <= 0.0 and try_find_chat_partner():
+				return
+
+			velocity = Vector2.ZERO
+			play_animation(&"idle")
+			
+			socialize_timer -= delta
+			if socialize_timer <= 0:
+				if wanders_left > 0:
+					start_wandering()
+				else:
+					message_label.text = "" 
+					if is_ambient:
+						wanders_left = randi_range(2, 5)
+						start_wandering()
+					else:
+						current_state = State.GOING_TO_SERVICE
+
+		State.CHATTING:
+			velocity = Vector2.ZERO
+			play_animation(&"idle")
+			
+			chat_timer -= delta
+			
+			# Se o tempo acabou ou o outro NPC foi embora
+			if chat_timer <= 0.0 or not is_instance_valid(chat_partner):
+				chat_partner = null
+				message_label.text = ""
+				chat_cooldown = randf_range(5.0, 10.0) # Fica uns segundos sem querer papo
+				
+				# Volta para o que estava fazendo
+				if wanders_left > 0:
+					start_wandering()
+				else:
+					if is_ambient:
+						wanders_left = randi_range(2, 5)
+						start_wandering()
+					else:
+						current_state = State.GOING_TO_SERVICE
+
+		# Vai até o balcão fazer o pedido
+		State.GOING_TO_SERVICE:
+			move_towards_position(service_position)
+			
+			if global_position.distance_to(service_position) <= 4.0:
+				arrive_at_service()
+
+		State.WAITING_FOR_ORDER:
+			velocity = Vector2.ZERO
+			play_animation(&"idle")
+
+		State.THANKING:
+			velocity = Vector2.ZERO
+
+		State.LEAVING:
+			move_towards_position(exit_position)
+			
+			if global_position.distance_to(exit_position) <= 4.0:
+				customer_exited.emit()
+				queue_free()
+
+		State.INACTIVE:
+			velocity = Vector2.ZERO
+
+
+# =========================================================
+# ROTA
+# =========================================================
+
+func start_customer_route(
+	entry: Vector2,
+	service: Vector2,
+	exit: Vector2
+) -> void:
+	global_position = entry
+	service_position = service
+	exit_position = exit
+	
+	completed = false
+	last_delivery_had_spoiled_food = false
+	last_spoiled_foods.clear()
+	requested_items.clear()
+	
+	order_label.visible = false
+	message_label.text = ""
+	interaction_collision.set_deferred("disabled", true)
+
+	# Inicia a lógica de passeio
+	wanders_left = randi_range(1, 3) # Ele vai parar de 1 a 3 vezes no mapa
+	current_state = State.ENTERING
+	pick_random_wander_target()
+	
+	play_animation(&"walk_right")
+
+
+# =========================================================
+# LÓGICA DE PASSEIO E SOCIALIZAÇÃO (NOVAS FUNÇÕES)
+# =========================================================
+
+func pick_random_wander_target() -> void:
+	var center_pos: Vector2 = initial_spawn_position if is_ambient else service_position
+	
+	var random_x: float = randf_range(-wander_radius, wander_radius)
+	var random_y: float = randf_range(-wander_radius, wander_radius)
+	
+	wander_target = center_pos + Vector2(random_x, random_y)
+	
+	# NOVO: Dá ao NPC no máximo de 3 a 5 segundos para alcançar o ponto.
+	# Se a distância for muito longa ou ele bater numa barraca, o tempo vai acabar.
+	wander_timeout = randf_range(3.0, 5.0)
+
+func start_socializing() -> void:
+	current_state = State.SOCIALIZING
+	socialize_timer = randf_range(2.0, 4.0) # Fica parado de 2 a 4 segundos
+	
+	# Simula falas com outros NPCs ou pensamentos em voz alta
+	var frases: Array[String] = [
+		"Que dia bonito!", 
+		"Vou dar uma olhada ali...", 
+		"Olá!", 
+		"As frutas parecem ótimas hoje.",
+		"..."
+	]
+	message_label.text = frases.pick_random()
+
+func start_wandering() -> void:
+	message_label.text = ""
+	wanders_left -= 1
+	current_state = State.WANDERING
+	pick_random_wander_target()
+
+
+func move_towards_position(
+	target: Vector2
+) -> void:
+	var direction: Vector2 = \
+		global_position.direction_to(
+			target
+		)
+
+	velocity = \
+		direction * speed
+
+	if absf(direction.x) > 0.01:
+		client_sprite.flip_h = \
+			direction.x < 0.0
+
+	play_animation(
+		&"walk_right"
+	)
+
+	move_and_slide()
+
+
+func arrive_at_service() -> void:
+	global_position = \
+		service_position
+
+	velocity = Vector2.ZERO
+
+	current_state = \
+		State.WAITING_FOR_ORDER
+
+	interaction_collision.set_deferred(
+		"disabled",
+		false
+	)
+
+	play_animation(
+		&"idle"
+	)
+
+	reached_service.emit()
+
+
+# =========================================================
+# PEDIDO
+# =========================================================
+
+func set_order(
+	new_order: Array[String]
+) -> void:
+	requested_items = \
+		new_order.duplicate()
+
+	completed = false
+
+	last_delivery_had_spoiled_food = false
+
+	last_spoiled_foods.clear()
+
+	update_order_label()
+
+	order_label.visible = true
+
+
+func update_order_label() -> void:
+	if requested_items.is_empty():
+		order_label.text = \
+			"Aguardando pedido..."
+
+		return
+
+	order_label.text = (
+		"Pedido: "
+		+ " + ".join(
+			requested_items
+		)
+	)
+
+
+# =========================================================
+# ENTREGA
+# =========================================================
+
+func interact(
+	player: Player
+) -> void:
+	if current_state != State.WAITING_FOR_ORDER:
+		return
+
+	if completed:
+		show_message(
+			"Pedido já entregue!"
+		)
+
+		return
+
+	if requested_items.is_empty():
+		show_message(
+			"Ainda não tenho um pedido."
+		)
+
+		return
+
+	if player == null:
+		return
+
+	var selected_items: Array[FoodData] = \
+		player.get_selected_inventory_items()
+
+	# -----------------------------------------------------
+	# NENHUM ITEM SELECIONADO
+	# -----------------------------------------------------
+
+	if selected_items.is_empty():
+		show_message(
+			"Selecione os alimentos do pedido "
+			+ "na mochila primeiro."
+		)
+
+		return
+
+
+	# -----------------------------------------------------
+	# QUANTIDADE ERRADA
+	# -----------------------------------------------------
+
+	if (
+		selected_items.size()
+		!= requested_items.size()
+	):
+		show_message(
+			"Selecione exatamente "
+			+ str(
+				requested_items.size()
+			)
+			+ " alimento(s)."
+		)
+
+		return
+
+
+	# -----------------------------------------------------
+	# CONFERE OS NOMES
+	# -----------------------------------------------------
+
+	var missing_items: Array[String] = \
+		get_missing_items_from_selection(
+			selected_items
+		)
+
+	if not missing_items.is_empty():
+		show_message(
+			"Revise a seleção. Falta: "
+			+ ", ".join(
+				missing_items
+			)
+		)
+
+		return
+
+
+	# -----------------------------------------------------
+	# ENTREGA EXATAMENTE OS FOODDATA SELECIONADOS
+	# -----------------------------------------------------
+
+	var delivered_items: Array[FoodData] = []
+
+	delivered_items.append_array(
+		selected_items
+	)
+
+	check_spoiled_foods(
+		delivered_items
+	)
+
+	player.remove_food_items(
+		delivered_items
+	)
+
+	completed = true
+
+	interaction_collision.set_deferred(
+		"disabled",
+		true
+	)
+
+
+	# -----------------------------------------------------
+	# RESULTADO
+	# -----------------------------------------------------
+
+	if last_delivery_had_spoiled_food:
+		order_label.text = \
+			"Alimento impróprio!"
+
+		show_message(
+			"Este alimento não estava "
+			+ "próprio para consumo!"
+		)
+
+		await failed_delivery_and_leave()
+
+	else:
+		order_label.text = \
+			"Pedido entregue!"
+
+		show_message(
+			"Muito obrigado!"
+		)
+
+		await thank_and_leave()
+
+
+# =========================================================
+# COMPARAÇÃO DA SELEÇÃO COM O PEDIDO
+# =========================================================
+
+func get_missing_items_from_selection(
+	selected_items: Array[FoodData]
+) -> Array[String]:
+	var selected_names: Array[String] = []
+
+	for food in selected_items:
+		if food == null:
+			continue
+
+		selected_names.append(
+			food.item_name
+		)
+
+	var available_names: Array[String] = []
+
+	available_names.append_array(
+		selected_names
+	)
+
+	var missing_items: Array[String] = []
+
+	for required_name in requested_items:
+		if required_name in available_names:
+			available_names.erase(
+				required_name
+			)
+		else:
+			missing_items.append(
+				required_name
+			)
+
+	return missing_items
+
+
+# =========================================================
+# ALIMENTOS DETERIORADOS
+# =========================================================
+
+func check_spoiled_foods(
+	delivered_items: Array[FoodData]
+) -> void:
+	last_delivery_had_spoiled_food = false
+
+	last_spoiled_foods.clear()
+
+	for food in delivered_items:
+		if food == null:
+			continue
+
+		if food.is_spoiled:
+			last_delivery_had_spoiled_food = true
+
+			last_spoiled_foods.append(
+				food
+			)
+
+
+func get_last_spoiled_food_names() -> Array[String]:
+	var spoiled_names: Array[String] = []
+
+	for food in last_spoiled_foods:
+		if food == null:
+			continue
+
+		if food.item_name not in spoiled_names:
+			spoiled_names.append(
+				food.item_name
+			)
+
+	return spoiled_names
+
+
+# =========================================================
+# ENTREGA CORRETA
+# =========================================================
+
+func thank_and_leave() -> void:
+	current_state = \
+		State.THANKING
+
+	velocity = Vector2.ZERO
+
+	if (
+		client_sprite.sprite_frames != null
+		and client_sprite.sprite_frames.has_animation(
+			&"thank"
+		)
+	):
+		client_sprite.play(
+			&"thank"
+		)
+
+		var thank_is_looping: bool = \
+			client_sprite.sprite_frames.get_animation_loop(
+				&"thank"
+			)
+
+		if thank_is_looping:
+			await get_tree().create_timer(
+				1.0
+			).timeout
+		else:
+			await client_sprite.animation_finished
+
+	else:
+		await get_tree().create_timer(
+			1.0
+		).timeout
+
+	order_completed.emit()
+
+	order_label.visible = false
+
+	message_version += 1
+
+	message_label.text = ""
+
+	current_state = \
+		State.LEAVING
+
+	play_animation(
+		&"walk_right"
+	)
+
+
+# =========================================================
+# ENTREGA DETERIORADA
+# =========================================================
+
+func failed_delivery_and_leave() -> void:
+	current_state = \
+		State.THANKING
+
+	velocity = Vector2.ZERO
+
+	if (
+		client_sprite.sprite_frames != null
+		and client_sprite.sprite_frames.has_animation(
+			&"sad"
+		)
+	):
+		client_sprite.play(
+			&"sad"
+		)
+
+		var sad_is_looping: bool = \
+			client_sprite.sprite_frames.get_animation_loop(
+				&"sad"
+			)
+
+		if sad_is_looping:
+			await get_tree().create_timer(
+				1.5
+			).timeout
+		else:
+			await client_sprite.animation_finished
+
+	else:
+		play_animation(
+			&"idle"
+		)
+
+		await get_tree().create_timer(
+			1.5
+		).timeout
+
+	order_completed.emit()
+
+	order_label.visible = false
+
+	message_version += 1
+
+	message_label.text = ""
+
+	current_state = \
+		State.LEAVING
+
+	play_animation(
+		&"walk_right"
+	)
+
+
+# =========================================================
+# VARIAÇÃO VISUAL
+# =========================================================
+
+func select_random_client() -> void:
+	if client_variations.is_empty():
+		return
+
+	var selected_frames: SpriteFrames = \
+		client_variations.pick_random() as SpriteFrames
+
+	if selected_frames != null:
+		client_sprite.sprite_frames = \
+			selected_frames
+
+
+func play_animation(
+	animation_name: StringName
+) -> void:
+	if client_sprite.sprite_frames == null:
+		return
+
+	if not client_sprite.sprite_frames.has_animation(
+		animation_name
+	):
+		return
+
+	if client_sprite.animation != animation_name:
+		client_sprite.play(
+			animation_name
+		)
+
+
+# =========================================================
+# MENSAGENS
+# =========================================================
+
+func show_message(
+	message: String
+) -> void:
+	message_version += 1
+
+	var current_version: int = \
+		message_version
+
+	message_label.text = \
+		message
+
+	await get_tree().create_timer(
+		2.0
+	).timeout
+
+	if current_version == message_version:
+		message_label.text = ""
+
+
+# =========================================================
+# INTERAÇÃO ENTRE NPCs
+# =========================================================
+
+func try_find_chat_partner() -> bool:
+	# Pega todos os clientes do cenário
+	var others: Array[Node] = get_tree().get_nodes_in_group("customers")
+	
+	for other in others:
+		# Ignora a si mesmo e nós que não são Customer
+		if other == self or not (other is Customer):
+			continue
+			
+		# Verifica se o outro também está passeando ou parado e livre pra conversar
+		if other.current_state in [State.ENTERING, State.WANDERING, State.SOCIALIZING]:
+			if other.chat_cooldown <= 0.0:
+				# Checa a distância (45.0 é um bom valor de proximidade)
+				if global_position.distance_to(other.global_position) < 45.0:
+					# Define o mesmo tempo de conversa para os dois saírem juntos
+					var shared_time: float = randf_range(3.0, 5.0)
+					
+					start_chat_with(other as Customer, true, shared_time)
+					other.start_chat_with(self, false, shared_time)
+					return true
+	return false
+
+
+func start_chat_with(partner: Customer, is_initiator: bool, time: float) -> void:
+	current_state = State.CHATTING
+	chat_partner = partner
+	chat_timer = time
+	velocity = Vector2.ZERO
+	play_animation(&"idle")
+	
+	# Vira o rosto na direção do parceiro de conversa
+	client_sprite.flip_h = partner.global_position.x < global_position.x
+	
+	# O iniciador escolhe o diálogo de ambos para fazer sentido!
+	if is_initiator:
+		var dialogs: Array = [
+			["Bom dia!", "Olá!"],
+			["Que calor, né?", "Nem me fale!"],
+			["As frutas estão ótimas.", "Vou levar algumas."],
+			["Viu o Sauim por aí?", "Acho que sim!"],
+			["A feira tá cheia hoje.", "Sempre aos finais de semana!"],
+			["Hummm... cheiro bom!", "É da barraca de peixes!"]
+		]
+		var chosen_dialog: Array = dialogs.pick_random()
+		
+		# Define o próprio texto e o texto do amigo
+		message_label.text = str(chosen_dialog[0])
+		partner.message_label.text = str(chosen_dialog[1])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://ds0pvkq6pxwkj"]
+
+[ext_resource type="Texture2D" uid="uid://ogi3dtyyd5d1" path="res://data/foods/foods.png" id="1_rw65w"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_wq55i"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eap6h"]
+atlas = ExtResource("1_rw65w")
+region = Rect2(1, 139, 30, 21)
+
+[resource]
+script = ExtResource("2_wq55i")
+item_name = "Macaxeira"
+icon = SubResource("AtlasTexture_eap6h")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

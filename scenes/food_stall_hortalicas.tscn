@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://cg4amd5f5nfcs"]
+
+[ext_resource type="Script" uid="uid://coolsmy0swje0" path="res://scripts/food_stall.gd" id="1_0mx33"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_bbfi1"]
+[ext_resource type="Resource" uid="uid://ds0pvkq6pxwkj" path="res://data/foods/carbohydrates/macaxeira.tres" id="4_r4i6h"]
+[ext_resource type="Resource" uid="uid://c48jkh3skg6th" path="res://data/foods/carbohydrates/batata_doce.tres" id="5_6ioon"]
+[ext_resource type="Resource" uid="uid://bxccpwi3lq40r" path="res://data/foods/vitamins_minerals/tomate.tres" id="5_bbfi1"]
+[ext_resource type="Resource" uid="uid://do55faxyyyb5u" path="res://data/foods/vitamins_minerals/alface.tres" id="6_h7xpn"]
+[ext_resource type="Texture2D" uid="uid://dij5tkymi6qma" path="res://assets/barracas.png" id="7_0mx33"]
+[ext_resource type="Resource" uid="uid://b70g6t3cixpi" path="res://data/foods/unfit_foods/tomate_deteriorado.tres" id="7_r4i6h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hluqm"]
+atlas = ExtResource("7_0mx33")
+region = Rect2(90, 0, 44, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6jpmr"]
+size = Vector2(110, 61)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
+
+[node name="FoodStallHortalicas" type="StaticBody2D" unique_id=1506693563]
+z_index = 1
+script = ExtResource("1_0mx33")
+category_name = "Hortaliças"
+available_foods = Array[ExtResource("2_bbfi1")]([ExtResource("4_r4i6h"), ExtResource("5_6ioon"), ExtResource("5_bbfi1"), ExtResource("6_h7xpn")])
+unfit_foods = Array[ExtResource("2_bbfi1")]([ExtResource("7_r4i6h")])
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1331662489]
+scale = Vector2(3, 3)
+texture = SubResource("AtlasTexture_hluqm")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1277097711]
+position = Vector2(0, 38)
+shape = SubResource("RectangleShape2D_6jpmr")
+
+[node name="InteractionArea" type="Area2D" parent="." unique_id=152238638]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=402578706]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_106rf")

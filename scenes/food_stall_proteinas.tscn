@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://gl3rdftktetn"]
+
+[ext_resource type="Script" uid="uid://coolsmy0swje0" path="res://scripts/food_stall.gd" id="1_45l1p"]
+[ext_resource type="Texture2D" uid="uid://dij5tkymi6qma" path="res://assets/barracas.png" id="2_5nlf7"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_cfx78"]
+[ext_resource type="Resource" uid="uid://bcphasqqy1158" path="res://data/foods/proteins/carne.tres" id="3_45l1p"]
+[ext_resource type="Resource" uid="uid://bfvjbtq2li6o7" path="res://data/foods/proteins/frango.tres" id="4_cfx78"]
+[ext_resource type="Resource" uid="uid://c062rtdu5c6fw" path="res://data/foods/proteins/ovo.tres" id="5_4mal1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1qk4"]
+atlas = ExtResource("2_5nlf7")
+region = Rect2(360, 1, 44, 43)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6jpmr"]
+size = Vector2(114, 92)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
+
+[node name="FoodStallProteinas" type="StaticBody2D" unique_id=1506693563]
+script = ExtResource("1_45l1p")
+category_name = "Proteínas"
+available_foods = Array[ExtResource("2_cfx78")]([ExtResource("3_45l1p"), ExtResource("4_cfx78"), ExtResource("5_4mal1")])
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1331662489]
+scale = Vector2(3, 3)
+texture = SubResource("AtlasTexture_g1qk4")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1277097711]
+position = Vector2(1, -22)
+shape = SubResource("RectangleShape2D_6jpmr")
+
+[node name="InteractionArea" type="Area2D" parent="." unique_id=152238638]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=402578706]
+position = Vector2(0, 35)
+shape = SubResource("RectangleShape2D_106rf")

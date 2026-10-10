@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://b0dnhnoxsrmgp"]
+
+[ext_resource type="Script" uid="uid://coolsmy0swje0" path="res://scripts/food_stall.gd" id="1_sgwt6"]
+[ext_resource type="Texture2D" uid="uid://dij5tkymi6qma" path="res://assets/barracas.png" id="2_6afcp"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_owhaq"]
+[ext_resource type="Resource" uid="uid://bbbstxmm8vbwb" path="res://data/foods/carbohydrates/milho.tres" id="3_eap6h"]
+[ext_resource type="Resource" uid="uid://dexb3bvy4uxva" path="res://data/foods/carbohydrates/tapioca.tres" id="7_y3qij"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2m5y7"]
+atlas = ExtResource("2_6afcp")
+region = Rect2(270, 1, 44, 43)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6jpmr"]
+size = Vector2(118.5, 94)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
+
+[node name="FoodStallGraos" type="StaticBody2D" unique_id=1506693563]
+script = ExtResource("1_sgwt6")
+category_name = "Grãos"
+available_foods = Array[ExtResource("2_owhaq")]([ExtResource("3_eap6h"), ExtResource("7_y3qij")])
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=1331662489]
+scale = Vector2(3, 3)
+texture = SubResource("AtlasTexture_2m5y7")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1277097711]
+position = Vector2(0.75, -23)
+shape = SubResource("RectangleShape2D_6jpmr")
+
+[node name="InteractionArea" type="Area2D" parent="." unique_id=152238638]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=402578706]
+position = Vector2(0, 35)
+shape = SubResource("RectangleShape2D_106rf")

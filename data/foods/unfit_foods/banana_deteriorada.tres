@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://dtletc2ie2j0x"]
+
+[ext_resource type="Texture2D" uid="uid://ogi3dtyyd5d1" path="res://data/foods/foods.png" id="1_qmgtn"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_fgvs2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eotma"]
+atlas = ExtResource("1_qmgtn")
+region = Rect2(198, 67, 32, 30)
+
+[resource]
+script = ExtResource("2_fgvs2")
+item_name = "Banana"
+icon = SubResource("AtlasTexture_eotma")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

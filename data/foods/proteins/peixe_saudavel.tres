@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://bbkjvyrq5otgf"]
+
+[ext_resource type="Texture2D" uid="uid://ogi3dtyyd5d1" path="res://data/foods/foods.png" id="1_cbxbn"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_xj1ug"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4yed"]
+atlas = ExtResource("1_cbxbn")
+region = Rect2(66, 141, 32, 13)
+
+[resource]
+script = ExtResource("1_xj1ug")
+item_name = "Peixe"
+icon = SubResource("AtlasTexture_k4yed")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

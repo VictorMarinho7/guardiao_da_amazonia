@@ -1,0 +1,1374 @@
+extends Node2D
+
+
+# =========================================================
+# ALIMENTOS DOS PEDIDOS
+# =========================================================
+
+const CARBOIDRATOS: Array[String] = [
+	"Batata-doce",
+	"Macaxeira",
+	"Milho",
+	"Tapioca"
+]
+
+const PROTEINAS: Array[String] = [
+	"Carne",
+	"Frango",
+	"Ovo",
+	"Peixe"
+]
+
+const VITAMINAS_MINERAIS: Array[String] = [
+	"Açaí",
+	"Alface",
+	"Banana",
+	"Cupuaçu",
+	"Laranja",
+	"Manga",
+	"Tomate"
+]
+
+
+# =========================================================
+# CONFIGURAÇÕES DA MISSÃO
+# =========================================================
+
+@export_category("Missão")
+
+@export var target_orders: int = 26
+
+@export var mission_time: float = 300.0
+
+@export var low_time_warning: float = 30.0
+
+
+# =========================================================
+# REAÇÕES DO JOGADOR
+# =========================================================
+
+@export_category("Reações do jogador")
+
+@export var reaction_normal: Texture2D
+@export var reaction_happy: Texture2D
+@export var reaction_confused: Texture2D
+
+@export_range(0.1, 5.0, 0.1)
+var reaction_duration: float = 1.5
+
+# =========================================================
+# DEBUG / TESTES
+# =========================================================
+
+@export_category("Debug")
+
+@export var debug_mode: bool = false
+
+@export_range(0, 25, 1)
+var debug_start_completed_orders: int = 0
+
+
+# =========================================================
+# PONTUAÇÃO POR PEDIDO
+# =========================================================
+
+@export_category("Pontuação por pedido")
+
+@export_range(1.0, 300.0, 1.0)
+var order_base_time: float = 30.0
+
+@export_range(0, 10000, 1)
+var order_max_points: int = 100
+
+@export_range(0, 1000, 1)
+var points_lost_per_second: int = 5
+
+@export_range(0, 10000, 1)
+var order_min_points: int = 10
+
+
+# =========================================================
+# REFERÊNCIAS
+# =========================================================
+
+@onready var player: Player = \
+	$Player
+
+@onready var customer_manager: CustomerManager = \
+	$CustomerManager
+
+@onready var sauim: Sauim = \
+	$Sauim
+
+@onready var stall_menu: StallMenu = \
+	$StallMenu
+
+
+# =========================================================
+# BARRACAS
+# =========================================================
+
+@onready var stall_hortalicas: Node = \
+	get_node_or_null(
+		"StallHortalicas"
+	)
+
+@onready var stall_graos: Node = \
+	get_node_or_null(
+		"StallGraos"
+	)
+
+@onready var stall_peixes: Node = \
+	get_node_or_null(
+		"StallPeixes"
+	)
+
+@onready var stall_proteinas: Node = \
+	get_node_or_null(
+		"StallProteinas"
+	)
+
+@onready var stall_frutas: Node = \
+	get_node_or_null(
+		"StallFrutas"
+	)
+
+
+# =========================================================
+# HUD
+# =========================================================
+
+@onready var inventory_label: Label = \
+	$HUD/HUDRoot/InventoryLabel
+
+@onready var timer_label: Label = \
+	$HUD/HUDRoot/TimeScore/TextureRect/TimerLabel
+
+@onready var score_label: Label = \
+	$HUD/HUDRoot/TimeScore/TextureRect/ScoreLabel
+
+@onready var order_points_label: Label = \
+	$HUD/HUDRoot/OrderPointsLabel
+	
+@onready var mission_bar: Control = \
+	$HUD/HUDRoot/MissionBar
+
+@onready var mission_order_text: Label = \
+	$HUD/HUDRoot/MissionBar/OrderText
+
+@onready var mission_progress: ProgressBar = \
+	$HUD/HUDRoot/MissionBar/MissionProgress
+
+@onready var mission_progress_text: Label = \
+	$HUD/HUDRoot/MissionBar/ProgressText
+	
+@onready var painel_feedback: Control = \
+	$HUD/HUDRoot/PainelFeedback
+
+@onready var player_reaction: TextureRect = \
+	$HUD/HUDRoot/PlayerReactionPanel/PlayerReaction
+
+
+# =========================================================
+# SLOTS
+# =========================================================
+
+@onready var inventory_slot_1: Button = \
+	$HUD/HUDRoot/InventorySlots/Slot1
+
+@onready var inventory_slot_2: Button = \
+	$HUD/HUDRoot/InventorySlots/Slot2
+
+@onready var inventory_slot_3: Button = \
+	$HUD/HUDRoot/InventorySlots/Slot3
+
+var inventory_slot_buttons: Array[Button] = []
+
+
+# =========================================================
+# RESULTADO
+# =========================================================
+
+@onready var result_panel: PanelContainer = \
+	$HUD/HUDRoot/ResultPanel
+
+@onready var result_label: Label = \
+	$HUD/HUDRoot/ResultPanel/ResultContent/ResultLabel
+
+@onready var restart_button: Button = \
+	$HUD/HUDRoot/ResultPanel/ResultContent/RestartButton
+
+
+# =========================================================
+# ESTADO
+# =========================================================
+
+var completed_orders: int = 0
+
+var score: int = 0
+
+var time_remaining: float = 0.0
+
+var game_finished: bool = false
+
+var low_time_warning_shown: bool = false
+
+var unfit_foods_unlocked: bool = false
+
+
+# =========================================================
+# PEDIDO ATUAL
+# =========================================================
+
+var order_active: bool = false
+
+var order_elapsed_time: float = 0.0
+
+var current_order_points: int = 0
+
+var order_result_visible: bool = false
+
+var last_order: Array[String] = []
+
+var reaction_sequence: int = 0
+
+
+# =========================================================
+# READY
+# =========================================================
+
+func _ready() -> void:
+	if debug_mode:
+		completed_orders = clampi(
+			debug_start_completed_orders,
+			0,
+			maxi(target_orders - 1, 0)
+		)
+		
+	painel_feedback.hide()
+
+
+	if is_instance_valid(player_reaction):
+		if reaction_normal != null:
+			player_reaction.texture = reaction_normal
+
+	time_remaining = mission_time
+
+	result_panel.visible = false
+	
+	mission_progress.min_value = 0
+	mission_progress.max_value = target_orders
+	mission_progress.value = completed_orders
+
+	mission_order_text.text = \
+	"Pedido: Aguardando cliente..."
+
+	mission_progress_text.text = (
+	"Pedidos: "
+	+ str(completed_orders)
+	+ "/"
+	+ str(target_orders)
+)
+
+	setup_inventory_slots()
+
+	validate_stall_references()
+
+	player.inventory_changed.connect(
+		update_inventory_display
+	)
+
+	player.inventory_selection_changed.connect(
+		_on_inventory_selection_changed
+	)
+
+	customer_manager.customer_reached_service.connect(
+		_on_customer_reached_service
+	)
+
+	customer_manager.customer_order_completed.connect(
+		on_order_completed
+	)
+
+	customer_manager.customer_left.connect(
+		_on_customer_left
+	)
+
+	restart_button.pressed.connect(
+		restart_mission
+	)
+
+	update_inventory_display(
+		player.get_inventory_copy()
+	)
+
+	update_progress_display()
+
+	update_score_display()
+
+	update_timer_display()
+
+	update_order_points_display()
+
+	update_unfit_foods_progression()
+
+
+	call_deferred(
+		"_show_sauim_intro"
+	)
+
+
+# =========================================================
+# SLOTS
+# =========================================================
+
+func setup_inventory_slots() -> void:
+	inventory_slot_buttons = [
+		inventory_slot_1,
+		inventory_slot_2,
+		inventory_slot_3
+	]
+
+	for index in range(
+		inventory_slot_buttons.size()
+	):
+		var slot: Button = \
+			inventory_slot_buttons[index]
+
+		slot.text = ""
+
+		slot.disabled = true
+
+		slot.focus_mode = \
+			Control.FOCUS_NONE
+
+		slot.pressed.connect(
+			_on_inventory_slot_pressed.bind(
+				index
+			)
+		)
+
+
+# =========================================================
+# VALIDAÇÃO
+# =========================================================
+
+func validate_stall_references() -> void:
+	if stall_hortalicas == null:
+		push_warning(
+			"StallHortalicas não foi encontrada."
+		)
+
+	if stall_graos == null:
+		push_warning(
+			"StallGraos não foi encontrada."
+		)
+
+	if stall_peixes == null:
+		push_warning(
+			"StallPeixes não foi encontrada."
+		)
+
+	if stall_proteinas == null:
+		push_warning(
+			"StallProteinas não foi encontrada."
+		)
+
+	if stall_frutas == null:
+		push_warning(
+			"StallFrutas não foi encontrada."
+		)
+
+
+# =========================================================
+# SAUIM INTRO
+# =========================================================
+
+func _show_sauim_intro() -> void:
+	await get_tree().create_timer(
+		0.8
+	).timeout
+
+	if game_finished:
+		return
+
+	if not is_instance_valid(
+		sauim
+	):
+		return
+
+	sauim.show_tip(
+		"Vamos começar pelos carboidratos! "
+		+ "Observe o pedido e selecione na mochila "
+		+ "os alimentos que deseja entregar.",
+		6.0,
+		&"idle"
+	)
+
+
+# =========================================================
+# PROCESS
+# =========================================================
+
+func _process(
+	delta: float
+) -> void:
+	if game_finished:
+		return
+
+	update_mission_timer(
+		delta
+	)
+
+	update_current_order_timer(
+		delta
+	)
+
+
+func update_mission_timer(
+	delta: float
+) -> void:
+	time_remaining = maxf(
+		time_remaining - delta,
+		0.0
+	)
+
+	update_timer_display()
+
+	if (
+		time_remaining <= low_time_warning
+		and not low_time_warning_shown
+	):
+		low_time_warning_shown = true
+
+		if is_instance_valid(sauim):
+			sauim.show_tip(
+				"Atenção, Guardião! Restam apenas "
+				+ str(
+					int(
+						low_time_warning
+					)
+				)
+				+ " segundos!",
+				4.0,
+				&"alert"
+			)
+
+	if time_remaining <= 0.0:
+		finish_mission(
+			false
+		)
+
+
+func update_current_order_timer(
+	delta: float
+) -> void:
+	if not order_active:
+		return
+
+	order_elapsed_time += delta
+
+	var new_points: int = \
+		calculate_current_order_points()
+
+	if new_points == current_order_points:
+		return
+
+	current_order_points = new_points
+
+	update_order_points_display()
+
+
+# =========================================================
+# PONTUAÇÃO DO PEDIDO
+# =========================================================
+
+func start_order_timer() -> void:
+	order_active = true
+
+	order_result_visible = false
+
+	order_elapsed_time = 0.0
+
+	current_order_points = \
+		get_safe_order_max_points()
+
+	update_order_points_display()
+
+
+func finish_order_timer(
+	final_points: int
+) -> void:
+	order_active = false
+
+	order_result_visible = true
+
+	current_order_points = maxi(
+		final_points,
+		0
+	)
+
+	update_order_points_display()
+
+
+func clear_order_timer() -> void:
+	order_active = false
+
+	order_result_visible = false
+
+	order_elapsed_time = 0.0
+
+	current_order_points = 0
+	
+	if is_instance_valid(painel_feedback):
+		painel_feedback.hide()
+
+	update_order_points_display()
+
+
+func calculate_current_order_points() -> int:
+	var maximum: int = \
+		get_safe_order_max_points()
+
+	var minimum: int = clampi(
+		order_min_points,
+		0,
+		maximum
+	)
+
+	var safe_base_time: float = maxf(
+		order_base_time,
+		0.0
+	)
+
+	var delay: float = maxf(
+		order_elapsed_time - safe_base_time,
+		0.0
+	)
+
+	var loss_per_second: int = maxi(
+		points_lost_per_second,
+		0
+	)
+
+	var lost_points: int = int(
+		delay * float(
+			loss_per_second
+		)
+	)
+
+	return clampi(
+		maximum - lost_points,
+		minimum,
+		maximum
+	)
+
+
+func get_safe_order_max_points() -> int:
+	return maxi(
+		order_max_points,
+		0
+	)
+
+
+# =========================================================
+# CLIENTES
+# =========================================================
+
+func _on_customer_reached_service(
+	customer: Customer
+) -> void:
+	if game_finished:
+		return
+
+	# Segurança: cada novo pedido começa
+	# sem seleção antiga.
+	player.clear_inventory_selection()
+
+	generate_new_order(
+		customer
+	)
+
+
+func _on_customer_left(
+	_customer: Customer
+) -> void:
+	if game_finished:
+		return
+
+
+	clear_order_timer()
+
+
+# =========================================================
+# GERAÇÃO DOS PEDIDOS
+# =========================================================
+
+func generate_new_order(
+	customer: Customer
+) -> void:
+	if customer == null:
+		return
+
+	var new_order: Array[String] = []
+
+	for _attempt in range(10):
+		new_order = \
+			generate_order_for_current_stage()
+
+		if last_order.is_empty():
+			break
+
+		if not are_orders_equivalent(
+			new_order,
+			last_order
+		):
+			break
+
+	if new_order.is_empty():
+		push_error(
+			"Não foi possível gerar um pedido."
+		)
+
+		return
+
+	new_order.shuffle()
+
+	customer.set_order(
+		new_order
+	)
+
+	last_order = \
+		new_order.duplicate()
+
+	update_order_display(
+		customer
+	)
+
+	start_order_timer()
+
+
+func generate_order_for_current_stage() -> Array[String]:
+	var new_order: Array[String] = []
+
+	# 0–4: dois carboidratos.
+	if completed_orders < 5:
+		return get_random_foods_from_group(
+			CARBOIDRATOS,
+			2
+		)
+
+	# 5–10:
+	# carboidrato + proteína.
+	if completed_orders < 11:
+		new_order.append(
+			get_random_food_from_group(
+				CARBOIDRATOS
+			)
+		)
+
+		new_order.append(
+			get_random_food_from_group(
+				PROTEINAS
+			)
+		)
+
+		return new_order
+
+	# 11+:
+	# um de cada grupo.
+	new_order.append(
+		get_random_food_from_group(
+			CARBOIDRATOS
+		)
+	)
+
+	new_order.append(
+		get_random_food_from_group(
+			PROTEINAS
+		)
+	)
+
+	new_order.append(
+		get_random_food_from_group(
+			VITAMINAS_MINERAIS
+		)
+	)
+
+	return new_order
+
+
+func get_random_food_from_group(
+	food_group: Array[String]
+) -> String:
+	if food_group.is_empty():
+		return ""
+
+	return food_group.pick_random()
+
+
+func get_random_foods_from_group(
+	food_group: Array[String],
+	amount: int
+) -> Array[String]:
+	var result: Array[String] = []
+
+	if food_group.is_empty():
+		return result
+
+	var options: Array[String] = \
+		food_group.duplicate()
+
+	options.shuffle()
+
+	var safe_amount: int = mini(
+		amount,
+		options.size()
+	)
+
+	for index in range(
+		safe_amount
+	):
+		result.append(
+			options[index]
+		)
+
+	return result
+
+
+func are_orders_equivalent(
+	first_order: Array[String],
+	second_order: Array[String]
+) -> bool:
+	if first_order.size() != second_order.size():
+		return false
+
+	var first_copy: Array[String] = \
+		first_order.duplicate()
+
+	var second_copy: Array[String] = \
+		second_order.duplicate()
+
+	first_copy.sort()
+
+	second_copy.sort()
+
+	return first_copy == second_copy
+
+
+# =========================================================
+# ENTREGA
+# =========================================================
+
+func on_order_completed(
+	customer: Customer
+) -> void:
+	if game_finished:
+		return
+
+	if customer.last_delivery_had_spoiled_food:
+		handle_spoiled_delivery(
+			customer
+		)
+
+		return
+
+	handle_correct_delivery()
+
+
+func handle_correct_delivery() -> void:
+	var earned_points: int = \
+		calculate_current_order_points()
+
+	finish_order_timer(
+		earned_points
+	)
+
+	completed_orders += 1
+
+	score += earned_points
+	
+	painel_feedback.exibir_resultado(true)
+
+	show_player_reaction(
+		reaction_happy
+	)
+
+	animate_reaction_success()
+
+	update_unfit_foods_progression()
+
+	update_progress_display()
+
+	update_score_display()
+
+
+	if completed_orders >= target_orders:
+		finish_mission(
+			true
+		)
+
+		return
+
+	show_sauim_progression_message()
+
+
+func handle_spoiled_delivery(
+	customer: Customer
+) -> void:
+	finish_order_timer(
+		0
+	)
+
+	completed_orders = maxi(
+		completed_orders - 1,
+		0
+	)
+	
+	painel_feedback.exibir_resultado(false)
+
+	show_player_reaction(
+		reaction_confused
+	)
+
+	animate_reaction_error()
+
+	update_unfit_foods_progression()
+
+	update_progress_display()
+
+	update_score_display()
+
+
+	var spoiled_names: Array[String] = \
+		customer.get_last_spoiled_food_names()
+
+	var warning_text: String = (
+		"O alimento entregue estava deteriorado "
+		+ "ou contaminado."
+	)
+
+	if not spoiled_names.is_empty():
+		warning_text = (
+			", ".join(
+				spoiled_names
+			)
+			+ " não estava próprio para consumo. "
+			+ "Você perdeu 1 pedido concluído."
+		)
+
+	if is_instance_valid(
+		sauim
+	):
+		sauim.show_tip(
+			warning_text,
+			6.0,
+			&"alert"
+		)
+
+
+# =========================================================
+# SAUIM
+# =========================================================
+
+func show_sauim_progression_message() -> void:
+	if not is_instance_valid(
+		sauim
+	):
+		return
+
+	match completed_orders:
+		5:
+			sauim.show_tip(
+				"Muito bem! Agora os pedidos combinarão "
+				+ "carboidratos e proteínas.",
+				6.0,
+				&"happy"
+			)
+
+		11:
+			sauim.show_tip(
+				"Excelente! Agora os pedidos terão "
+				+ "carboidratos, proteínas e alimentos "
+				+ "ricos em vitaminas e minerais.",
+				7.0,
+				&"happy"
+			)
+
+		19:
+			sauim.show_tip(
+				"Atenção! Alguns alimentos podem estar "
+				+ "deteriorados ou contaminados. Observe "
+				+ "muito bem antes de escolher!",
+				7.0,
+				&"alert"
+			)
+
+		_:
+			var messages: Array[String] = [
+				"Muito bem, Guardião!",
+				"Ótimo trabalho!",
+				"Continue assim!",
+				"Pedido entregue com sucesso!",
+				"A comunidade agradece sua ajuda!"
+			]
+
+			sauim.show_tip(
+				str(
+					messages.pick_random()
+				),
+				2.5,
+				&"happy"
+			)
+
+
+# =========================================================
+# DETERIORADOS
+# =========================================================
+
+func update_unfit_foods_progression() -> void:
+	if completed_orders >= 19:
+		unfit_foods_unlocked = true
+
+	set_stall_unfit_foods_enabled(
+		stall_hortalicas,
+		unfit_foods_unlocked
+	)
+
+	set_stall_unfit_foods_enabled(
+		stall_peixes,
+		unfit_foods_unlocked
+	)
+
+	set_stall_unfit_foods_enabled(
+		stall_frutas,
+		unfit_foods_unlocked
+	)
+
+
+func set_stall_unfit_foods_enabled(
+	stall: Node,
+	enabled: bool
+) -> void:
+	if not is_instance_valid(
+		stall
+	):
+		return
+
+	if stall.has_method(
+		"set_unfit_foods_enabled"
+	):
+		stall.call(
+			"set_unfit_foods_enabled",
+			enabled
+		)
+
+
+# =========================================================
+# MOCHILA VISUAL
+# =========================================================
+
+func update_inventory_display(
+	items: Array[FoodData]
+) -> void:
+	var capacity: int = \
+		player.get_inventory_capacity()
+
+	inventory_label.text = (
+		"Mochila: %d/%d"
+		% [
+			items.size(),
+			capacity
+		]
+	)
+
+	for index in range(
+		inventory_slot_buttons.size()
+	):
+		var slot: Button = \
+			inventory_slot_buttons[index]
+
+		if index < items.size():
+			var food: FoodData = \
+				items[index]
+
+			if food != null:
+				slot.icon = food.icon
+
+				slot.text = ""
+
+				slot.tooltip_text = \
+					food.item_name
+
+				slot.disabled = \
+					game_finished
+
+				continue
+
+		clear_inventory_slot(
+			slot
+		)
+
+	update_inventory_selection_visual()
+
+
+func clear_inventory_slot(
+	slot: Button
+) -> void:
+	slot.icon = null
+
+	slot.text = ""
+
+	slot.tooltip_text = ""
+
+	slot.disabled = true
+
+	slot.modulate = \
+		Color.WHITE
+
+
+func _on_inventory_slot_pressed(
+	index: int
+) -> void:
+	if game_finished:
+		return
+
+	if (
+		index < 0
+		or index >= player.get_inventory_count()
+	):
+		return
+
+	player.toggle_inventory_item_selection(
+		index
+	)
+
+
+func _on_inventory_selection_changed(
+	_indices: Array[int]
+) -> void:
+	update_inventory_selection_visual()
+
+
+func update_inventory_selection_visual() -> void:
+	for index in range(
+		inventory_slot_buttons.size()
+	):
+		var slot: Button = \
+			inventory_slot_buttons[index]
+
+		if (
+			index < player.get_inventory_count()
+			and player.is_inventory_item_selected(
+				index
+			)
+		):
+			slot.modulate = Color(
+				1.0,
+				1.0,
+				0.55,
+				1.0
+			)
+
+		else:
+			slot.modulate = \
+				Color.WHITE
+
+
+# =========================================================
+# HUD
+# =========================================================
+
+func update_order_display(
+	customer: Customer
+) -> void:
+
+	if customer == null:
+		mission_order_text.text = \
+			"Pedido: Aguardando cliente..."
+
+		return
+
+	if customer.requested_items.is_empty():
+		mission_order_text.text = \
+			"Pedido: Aguardando..."
+
+		return
+
+	mission_order_text.text = (
+		"Pedido: "
+		+ " + ".join(
+			customer.requested_items
+		)
+	)
+
+
+func update_progress_display() -> void:
+
+	if is_instance_valid(
+		mission_progress
+	):
+		mission_progress.max_value = \
+			target_orders
+
+		mission_progress.value = \
+			completed_orders
+
+	if is_instance_valid(
+		mission_progress_text
+	):
+		mission_progress_text.text = (
+			"Pedidos: "
+			+ str(
+				completed_orders
+			)
+			+ "/"
+			+ str(
+				target_orders
+			)
+		)
+
+
+func update_score_display() -> void:
+	score_label.text = (
+		"Pontos: "
+		+ str(
+			score
+		)
+	)
+
+
+func update_timer_display() -> void:
+	timer_label.text = (
+		""
+		+ format_time(
+			time_remaining
+		)
+	)
+
+
+func update_order_points_display() -> void:
+	if order_active:
+		order_points_label.text = (
+			"Valor do pedido: "
+			+ str(
+				current_order_points
+			)
+			+ " pontos"
+		)
+
+		return
+
+	if order_result_visible:
+		order_points_label.text = (
+			"Pontos do pedido: "
+			+ str(
+				current_order_points
+			)
+		)
+
+		return
+
+	order_points_label.text = \
+		"Valor do pedido: --"
+
+
+
+
+# =========================================================
+# REAÇÕES DO JOGADOR
+# =========================================================
+
+func show_player_reaction(
+	reaction_texture: Texture2D
+) -> void:
+	if not is_instance_valid(player_reaction):
+		return
+
+	if reaction_texture == null:
+		return
+
+	reaction_sequence += 1
+	var current_sequence: int = reaction_sequence
+
+	player_reaction.texture = reaction_texture
+
+	await get_tree().create_timer(
+		reaction_duration
+	).timeout
+
+	if current_sequence != reaction_sequence:
+		return
+
+	if game_finished:
+		return
+
+	if reaction_normal != null:
+		player_reaction.texture = reaction_normal
+
+
+
+func animate_reaction_success() -> void:
+	if not is_instance_valid(player_reaction):
+		return
+
+	player_reaction.pivot_offset = \
+		player_reaction.size / 2.0
+
+	player_reaction.scale = Vector2.ONE
+
+	var tween: Tween = create_tween()
+
+	tween.set_trans(
+		Tween.TRANS_BACK
+	)
+
+	tween.set_ease(
+		Tween.EASE_OUT
+	)
+
+	tween.tween_property(
+		player_reaction,
+		"scale",
+		Vector2(1.15, 1.15),
+		0.12
+	)
+
+	tween.tween_property(
+		player_reaction,
+		"scale",
+		Vector2.ONE,
+		0.15
+	)
+
+
+func animate_reaction_error() -> void:
+	if not is_instance_valid(player_reaction):
+		return
+
+	var original_position: Vector2 = \
+		player_reaction.position
+
+	var tween: Tween = create_tween()
+
+	tween.tween_property(
+		player_reaction,
+		"position",
+		original_position + Vector2(4, 0),
+		0.05
+	)
+
+	tween.tween_property(
+		player_reaction,
+		"position",
+		original_position + Vector2(-4, 0),
+		0.05
+	)
+
+	tween.tween_property(
+		player_reaction,
+		"position",
+		original_position + Vector2(3, 0),
+		0.05
+	)
+
+	tween.tween_property(
+		player_reaction,
+		"position",
+		original_position + Vector2(-3, 0),
+		0.05
+	)
+
+	tween.tween_property(
+		player_reaction,
+		"position",
+		original_position,
+		0.05
+	)
+
+# =========================================================
+# FINAL
+# =========================================================
+
+func finish_mission(
+	victory: bool
+) -> void:
+	if game_finished:
+		return
+
+	game_finished = true
+
+	order_active = false
+
+	player.clear_inventory_selection()
+
+	player.set_controls_enabled(
+		false
+	)
+
+	disable_inventory_slots()
+
+	customer_manager.stop_spawning()
+
+	if stall_menu.is_open:
+		stall_menu.close_menu(
+			false
+		)
+
+	result_panel.visible = true
+
+	if victory:
+		result_label.text = (
+			"MISSÃO CONCLUÍDA!\n\n"
+			+ "Pedidos: "
+			+ str(completed_orders)
+			+ "/"
+			+ str(target_orders)
+			+ "\nPontuação: "
+			+ str(score)
+			+ "\nTempo restante: "
+			+ format_time(
+				time_remaining
+			)
+		)
+	else:
+		result_label.text = (
+			"TEMPO ESGOTADO\n\n"
+			+ "Pedidos: "
+			+ str(completed_orders)
+			+ "/"
+			+ str(target_orders)
+			+ "\nPontuação: "
+			+ str(score)
+		)
+
+
+func disable_inventory_slots() -> void:
+	for slot: Button in inventory_slot_buttons:
+		slot.disabled = true
+
+
+func format_time(
+	time_value: float
+) -> String:
+	var total_seconds: int = int(
+		ceil(
+			time_value
+		)
+	)
+
+	var minutes: int = int(
+		total_seconds / 60.0
+	)
+
+	var seconds: int = \
+		total_seconds % 60
+
+	return "%02d:%02d" % [
+		minutes,
+		seconds
+	]
+
+
+func restart_mission() -> void:
+	get_tree().reload_current_scene()

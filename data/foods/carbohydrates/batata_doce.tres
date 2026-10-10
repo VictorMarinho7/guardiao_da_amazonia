@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://c48jkh3skg6th"]
+
+[ext_resource type="Texture2D" uid="uid://ogi3dtyyd5d1" path="res://data/foods/foods.png" id="1_avcve"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_d1cbu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_owhaq"]
+atlas = ExtResource("1_avcve")
+region = Rect2(0, 74, 32, 16)
+
+[resource]
+script = ExtResource("2_d1cbu")
+item_name = "Batata-doce"
+icon = SubResource("AtlasTexture_owhaq")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

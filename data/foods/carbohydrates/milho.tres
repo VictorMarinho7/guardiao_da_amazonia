@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://bbbstxmm8vbwb"]
+
+[ext_resource type="Texture2D" uid="uid://ogi3dtyyd5d1" path="res://data/foods/foods.png" id="1_mmna5"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_hcftl"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ghkm"]
+atlas = ExtResource("1_mmna5")
+region = Rect2(1, 199, 31, 31)
+
+[resource]
+script = ExtResource("2_hcftl")
+item_name = "Milho"
+icon = SubResource("AtlasTexture_1ghkm")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://csnh5oeumr23l"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shn1o"]
+
+[node name="AmbientResident" type="CharacterBody2D" unique_id=1164501963]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=668534784]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=485968184]
+shape = SubResource("RectangleShape2D_106rf")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="." unique_id=824142601]
+
+[node name="SocialArea" type="Area2D" parent="." unique_id=1991935816]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SocialArea" unique_id=1422607339]
+shape = SubResource("RectangleShape2D_shn1o")
+
+[node name="ConversationIcon" type="Label" parent="." unique_id=2119393320]
+offset_right = 40.0
+offset_bottom = 23.0
