@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://cojqebecu7bud"]
+
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_7xd05"]
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_ldjlk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ldjlk"]
+atlas = ExtResource("1_ldjlk")
+region = Rect2(136, 132, 25, 32)
+
+[resource]
+script = ExtResource("1_7xd05")
+item_name = "Manga"
+icon = SubResource("AtlasTexture_ldjlk")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -2,12 +2,15 @@
 
 [ext_resource type="Script" uid="uid://coolsmy0swje0" path="res://scripts/food_stall.gd" id="1_0mx33"]
 [ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_bbfi1"]
-[ext_resource type="Resource" uid="uid://ds0pvkq6pxwkj" path="res://data/foods/carbohydrates/macaxeira.tres" id="4_r4i6h"]
-[ext_resource type="Resource" uid="uid://c48jkh3skg6th" path="res://data/foods/carbohydrates/batata_doce.tres" id="5_6ioon"]
-[ext_resource type="Resource" uid="uid://bxccpwi3lq40r" path="res://data/foods/vitamins_minerals/tomate.tres" id="5_bbfi1"]
-[ext_resource type="Resource" uid="uid://do55faxyyyb5u" path="res://data/foods/vitamins_minerals/alface.tres" id="6_h7xpn"]
+[ext_resource type="Resource" uid="uid://ri5rlpu4namq" path="res://data/foods/vegetables/alface.tres" id="3_6ioon"]
+[ext_resource type="Resource" uid="uid://dbouhyaiffbcw" path="res://data/foods/vegetables/cenoura.tres" id="4_py30v"]
+[ext_resource type="Resource" uid="uid://cw2scx2ufsdao" path="res://data/foods/vegetables/jerimum.tres" id="5_sdsv5"]
+[ext_resource type="Resource" uid="uid://b3vw614vmsnui" path="res://data/foods/vegetables/tomate.tres" id="6_k54k5"]
 [ext_resource type="Texture2D" uid="uid://dij5tkymi6qma" path="res://assets/barracas.png" id="7_0mx33"]
-[ext_resource type="Resource" uid="uid://b70g6t3cixpi" path="res://data/foods/unfit_foods/tomate_deteriorado.tres" id="7_r4i6h"]
+[ext_resource type="Resource" uid="uid://q87yadqhgoxk" path="res://data/foods/vegetables/alface_spoiled.tres" id="7_y7cyt"]
+[ext_resource type="Resource" uid="uid://cy1yvt3hju2ip" path="res://data/foods/vegetables/cenoura_spoiled.tres" id="8_poege"]
+[ext_resource type="Resource" uid="uid://ddmmu2mtxbfqw" path="res://data/foods/vegetables/jerimum_spoiled.tres" id="9_ydkvj"]
+[ext_resource type="Resource" uid="uid://bx3r3l8buo406" path="res://data/foods/vegetables/tomate_spoiled.tres" id="10_sidq5"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hluqm"]
 atlas = ExtResource("7_0mx33")
@@ -22,8 +25,8 @@ size = Vector2(110, 61)
 z_index = 1
 script = ExtResource("1_0mx33")
 category_name = "Hortaliças"
-available_foods = Array[ExtResource("2_bbfi1")]([ExtResource("4_r4i6h"), ExtResource("5_6ioon"), ExtResource("5_bbfi1"), ExtResource("6_h7xpn")])
-unfit_foods = Array[ExtResource("2_bbfi1")]([ExtResource("7_r4i6h")])
+available_foods = Array[ExtResource("2_bbfi1")]([ExtResource("3_6ioon"), ExtResource("4_py30v"), ExtResource("5_sdsv5"), ExtResource("6_k54k5")])
+unfit_foods = Array[ExtResource("2_bbfi1")]([ExtResource("7_y7cyt"), ExtResource("8_poege"), ExtResource("9_ydkvj"), ExtResource("10_sidq5")])
 
 [node name="Visual" type="Sprite2D" parent="." unique_id=1331662489]
 scale = Vector2(3, 3)

@@ -5,6 +5,7 @@
 [ext_resource type="SpriteFrames" uid="uid://dq604do8g0ayd" path="res://assets/characters/residents/clients/sprite_frames/client_feminine.tres" id="3_rjbu2"]
 [ext_resource type="SpriteFrames" uid="uid://hyo6pyq7gsrh" path="res://assets/characters/residents/clients/sprite_frames/client_child.tres" id="4_qqxhk"]
 [ext_resource type="SpriteFrames" uid="uid://bbwfoaetejns5" path="res://assets/characters/residents/clients/sprite_frames/client_elder.tres" id="5_846g6"]
+[ext_resource type="PackedScene" uid="uid://kh82qi3tl0gb" path="res://scenes/speech_bubble.tscn" id="6_846g6"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pm32s"]
 radius = 21.587032
@@ -48,3 +49,9 @@ offset_right = -90.0
 offset_bottom = 83.0
 theme_override_font_sizes/font_size = 18
 text = "vazio"
+
+[node name="SpeechBubble" parent="." unique_id=266115359 instance=ExtResource("6_846g6")]
+offset_left = -35.0
+offset_top = -120.0
+offset_right = 145.0
+offset_bottom = -30.0

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://drv58l2fk73md"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_eeb7u"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_uso3n"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7k7s6"]
+atlas = ExtResource("1_eeb7u")
+region = Rect2(0, 731, 32, 23)
+
+[resource]
+script = ExtResource("2_uso3n")
+item_name = "Tapioca"
+icon = SubResource("AtlasTexture_7k7s6")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://cb3ncvyrdofeb"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_canfk"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_vo8ru"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mcsml"]
+atlas = ExtResource("1_canfk")
+region = Rect2(5, 331, 21, 30)
+
+[resource]
+script = ExtResource("2_vo8ru")
+item_name = "Batata comum"
+icon = SubResource("AtlasTexture_mcsml")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -5,29 +5,23 @@ extends Node2D
 # ALIMENTOS DOS PEDIDOS
 # =========================================================
 
+# Grupos educativos: não são equivalentes às categorias das barracas.
+# Os nomes devem coincidir com FoodData.item_name.
 const CARBOIDRATOS: Array[String] = [
-	"Batata-doce",
-	"Macaxeira",
-	"Milho",
-	"Tapioca"
+	"Arroz", "Batata comum", "Batata-doce", "Macaxeira", "Milho", "Tapioca"
 ]
 
 const PROTEINAS: Array[String] = [
-	"Carne",
-	"Frango",
-	"Ovo",
-	"Peixe"
+	"Carne de caça", "Frango", "Ovo", "Tambaqui", "Pacu", "Jaraqui"
 ]
 
 const VITAMINAS_MINERAIS: Array[String] = [
-	"Açaí",
-	"Alface",
-	"Banana",
-	"Cupuaçu",
-	"Laranja",
-	"Manga",
-	"Tomate"
+	"Açaí", "Alface", "Banana", "Cenoura", "Cupuaçu", "Jerimum",
+	"Laranja", "Mamão", "Manga", "Melancia", "Tomate"
 ]
+
+# Pedidos usam apenas recursos realmente disponíveis nas barracas.
+var food_catalog: Array[FoodData] = []
 
 
 # =========================================================
@@ -116,11 +110,6 @@ var order_min_points: int = 10
 @onready var stall_graos: Node = \
 	get_node_or_null(
 		"StallGraos"
-	)
-
-@onready var stall_peixes: Node = \
-	get_node_or_null(
-		"StallPeixes"
 	)
 
 @onready var stall_proteinas: Node = \
@@ -273,6 +262,8 @@ func _ready() -> void:
 	setup_inventory_slots()
 
 	validate_stall_references()
+	build_food_catalog()
+	validate_food_groups()
 
 	player.inventory_changed.connect(
 		update_inventory_display
@@ -364,11 +355,6 @@ func validate_stall_references() -> void:
 			"StallGraos não foi encontrada."
 		)
 
-	if stall_peixes == null:
-		push_warning(
-			"StallPeixes não foi encontrada."
-		)
-
 	if stall_proteinas == null:
 		push_warning(
 			"StallProteinas não foi encontrada."
@@ -378,6 +364,59 @@ func validate_stall_references() -> void:
 		push_warning(
 			"StallFrutas não foi encontrada."
 		)
+
+
+# =========================================================
+# CATÁLOGO DE ALIMENTOS
+# =========================================================
+
+func get_active_stalls() -> Array[FoodStall]:
+	var stalls: Array[FoodStall] = []
+	for candidate in [stall_frutas, stall_hortalicas, stall_graos, stall_proteinas]:
+		if candidate is FoodStall:
+			stalls.append(candidate as FoodStall)
+	return stalls
+
+
+func build_food_catalog() -> void:
+	food_catalog.clear()
+	var seen: Dictionary = {}
+	for stall in get_active_stalls():
+		for food in stall.available_foods:
+			if food == null:
+				continue
+			if food.is_spoiled:
+				push_warning("Alimento impróprio cadastrado em Available Foods: " + food.item_name)
+				continue
+			var key: String = food.item_name.strip_edges().to_lower()
+			if key.is_empty() or seen.has(key):
+				continue
+			seen[key] = true
+			food_catalog.append(food)
+	print("Catálogo de pedidos: ", food_catalog.size(), " alimentos próprios.")
+
+
+func has_food_in_catalog(name: String) -> bool:
+	var key: String = name.strip_edges().to_lower()
+	for food in food_catalog:
+		if food.item_name.strip_edges().to_lower() == key:
+			return true
+	return false
+
+
+func get_available_group(group: Array[String]) -> Array[String]:
+	var options: Array[String] = []
+	for food_name in group:
+		if has_food_in_catalog(food_name):
+			options.append(food_name)
+	return options
+
+
+func validate_food_groups() -> void:
+	for food_name in CARBOIDRATOS + PROTEINAS + VITAMINAS_MINERAIS:
+		if not has_food_in_catalog(food_name):
+			push_warning("Alimento não cadastrado em nenhuma barraca: " + food_name)
+
 
 
 # =========================================================
@@ -632,8 +671,14 @@ func generate_new_order(
 
 		return
 
+	if new_order.has(""):
+		push_error("Um grupo educativo não possui alimentos cadastrados. Pedido cancelado.")
+		return
+
 	new_order.shuffle()
 
+	# Usa os FoodData das quatro barracas para obter os ícones reais.
+	customer.food_catalog = food_catalog.duplicate()
 	customer.set_order(
 		new_order
 	)
@@ -651,16 +696,15 @@ func generate_new_order(
 func generate_order_for_current_stage() -> Array[String]:
 	var new_order: Array[String] = []
 
-	# 0–4: dois carboidratos.
-	if completed_orders < 5:
+	# Estágio 1: 4 pedidos (0–3), dois carboidratos.
+	if completed_orders < 4:
 		return get_random_foods_from_group(
 			CARBOIDRATOS,
 			2
 		)
 
-	# 5–10:
-	# carboidrato + proteína.
-	if completed_orders < 11:
+	# Estágio 2: 6 pedidos (4–9), carboidrato + proteína.
+	if completed_orders < 10:
 		new_order.append(
 			get_random_food_from_group(
 				CARBOIDRATOS
@@ -701,10 +745,11 @@ func generate_order_for_current_stage() -> Array[String]:
 func get_random_food_from_group(
 	food_group: Array[String]
 ) -> String:
-	if food_group.is_empty():
+	var options: Array[String] = get_available_group(food_group)
+	if options.is_empty():
+		push_error("Não há alimentos disponíveis para um grupo de pedidos.")
 		return ""
-
-	return food_group.pick_random()
+	return options.pick_random()
 
 
 func get_random_foods_from_group(
@@ -716,8 +761,7 @@ func get_random_foods_from_group(
 	if food_group.is_empty():
 		return result
 
-	var options: Array[String] = \
-		food_group.duplicate()
+	var options: Array[String] = get_available_group(food_group)
 
 	options.shuffle()
 
@@ -878,7 +922,7 @@ func show_sauim_progression_message() -> void:
 		return
 
 	match completed_orders:
-		5:
+		4:
 			sauim.show_tip(
 				"Muito bem! Agora os pedidos combinarão "
 				+ "carboidratos e proteínas.",
@@ -886,7 +930,7 @@ func show_sauim_progression_message() -> void:
 				&"happy"
 			)
 
-		11:
+		10:
 			sauim.show_tip(
 				"Excelente! Agora os pedidos terão "
 				+ "carboidratos, proteínas e alimentos "
@@ -895,7 +939,7 @@ func show_sauim_progression_message() -> void:
 				&"happy"
 			)
 
-		19:
+		18:
 			sauim.show_tip(
 				"Atenção! Alguns alimentos podem estar "
 				+ "deteriorados ou contaminados. Observe "
@@ -927,7 +971,7 @@ func show_sauim_progression_message() -> void:
 # =========================================================
 
 func update_unfit_foods_progression() -> void:
-	if completed_orders >= 19:
+	if completed_orders >= 18:
 		unfit_foods_unlocked = true
 
 	set_stall_unfit_foods_enabled(
@@ -936,7 +980,11 @@ func update_unfit_foods_progression() -> void:
 	)
 
 	set_stall_unfit_foods_enabled(
-		stall_peixes,
+		stall_graos,
+		unfit_foods_unlocked
+	)
+	set_stall_unfit_foods_enabled(
+		stall_proteinas,
 		unfit_foods_unlocked
 	)
 

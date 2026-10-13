@@ -36,6 +36,10 @@ enum State {
 
 @export var client_variations: Array[SpriteFrames] = []
 
+# Cadastre aqui, pelo Inspector, os recursos FoodData existentes.
+# O balão usa os ícones cadastrados; sem cadastro, exibe os nomes.
+@export var food_catalog: Array[FoodData] = []
+
 
 # =========================================================
 # REFERÊNCIAS
@@ -52,6 +56,8 @@ enum State {
 
 @onready var interaction_collision: CollisionShape2D = \
 	$InteractionArea/CollisionShape2D
+
+@onready var speech_bubble: SpeechBubble = $SpeechBubble
 
 
 # =========================================================
@@ -100,7 +106,9 @@ func _ready() -> void:
 	
 	select_random_client()
 	order_label.visible = false
+	message_label.visible = false
 	message_label.text = ""
+	speech_bubble.hide_bubble()
 	interaction_collision.disabled = true
 	
 	initial_spawn_position = global_position # Salva onde ele foi colocado
@@ -116,6 +124,20 @@ func _ready() -> void:
 # =========================================================
 # ESTADOS
 # =========================================================
+
+func _ambient_manager() -> Node:
+	return get_node_or_null("/root/AmbientDialogueManager")
+
+
+func _release_ambient_dialogue() -> void:
+	var manager: Node = _ambient_manager()
+	if manager != null:
+		manager.finish_dialogue(self)
+
+
+func _exit_tree() -> void:
+	_release_ambient_dialogue()
+
 
 func _physics_process(delta: float) -> void:
 	# Reduz o tempo de espera para uma nova conversa
@@ -147,7 +169,7 @@ func _physics_process(delta: float) -> void:
 				if wanders_left > 0:
 					start_wandering()
 				else:
-					message_label.text = "" 
+					clear_dialogue_bubble()
 					if is_ambient:
 						wanders_left = randi_range(2, 5)
 						start_wandering()
@@ -163,7 +185,8 @@ func _physics_process(delta: float) -> void:
 			# Se o tempo acabou ou o outro NPC foi embora
 			if chat_timer <= 0.0 or not is_instance_valid(chat_partner):
 				chat_partner = null
-				message_label.text = ""
+				_release_ambient_dialogue()
+				clear_dialogue_bubble()
 				chat_cooldown = randf_range(5.0, 10.0) # Fica uns segundos sem querer papo
 				
 				# Volta para o que estava fazendo
@@ -220,7 +243,9 @@ func start_customer_route(
 	requested_items.clear()
 	
 	order_label.visible = false
+	message_label.visible = false
 	message_label.text = ""
+	speech_bubble.hide_bubble()
 	interaction_collision.set_deferred("disabled", true)
 
 	# Inicia a lógica de passeio
@@ -259,10 +284,13 @@ func start_socializing() -> void:
 		"As frutas parecem ótimas hoje.",
 		"..."
 	]
-	message_label.text = frases.pick_random()
+	var manager: Node = _ambient_manager()
+	if manager != null:
+		manager.request_dialogue(self, frases.pick_random())
 
 func start_wandering() -> void:
-	message_label.text = ""
+	_release_ambient_dialogue()
+	clear_dialogue_bubble()
 	wanders_left -= 1
 	current_state = State.WANDERING
 	pick_random_wander_target()
@@ -328,8 +356,8 @@ func set_order(
 	last_spoiled_foods.clear()
 
 	update_order_label()
-
-	order_label.visible = true
+	order_label.visible = false
+	show_order_bubble()
 
 
 func update_order_label() -> void:
@@ -599,8 +627,8 @@ func thank_and_leave() -> void:
 	order_label.visible = false
 
 	message_version += 1
-
-	message_label.text = ""
+	clear_dialogue_bubble()
+	speech_bubble.hide_bubble()
 
 	current_state = \
 		State.LEAVING
@@ -656,8 +684,8 @@ func failed_delivery_and_leave() -> void:
 	order_label.visible = false
 
 	message_version += 1
-
-	message_label.text = ""
+	clear_dialogue_bubble()
+	speech_bubble.hide_bubble()
 
 	current_state = \
 		State.LEAVING
@@ -704,23 +732,64 @@ func play_animation(
 # MENSAGENS
 # =========================================================
 
-func show_message(
-	message: String
-) -> void:
+func show_message(message: String) -> void:
 	message_version += 1
+	var version: int = message_version
+	show_dialogue_bubble(message)
 
-	var current_version: int = \
-		message_version
+	await get_tree().create_timer(2.0).timeout
+	if not is_inside_tree() or version != message_version:
+		return
 
-	message_label.text = \
-		message
+	clear_dialogue_bubble()
+	if current_state == State.WAITING_FOR_ORDER and not completed:
+		show_order_bubble()
 
-	await get_tree().create_timer(
-		2.0
-	).timeout
 
-	if current_version == message_version:
-		message_label.text = ""
+# =========================================================
+# BALÃO COMPARTILHADO: DIÁLOGOS E PEDIDOS
+# =========================================================
+
+func show_dialogue_bubble(message: String) -> void:
+	if message.is_empty():
+		clear_dialogue_bubble()
+		return
+	message_label.text = message
+	message_label.visible = false
+	speech_bubble.show_dialogue(message)
+
+
+func clear_dialogue_bubble() -> void:
+	message_label.text = ""
+	message_label.visible = false
+	if is_instance_valid(speech_bubble):
+		speech_bubble.hide_bubble()
+
+
+func show_order_bubble() -> void:
+	if requested_items.is_empty():
+		speech_bubble.hide_bubble()
+		return
+
+	var icons: Array[Texture2D] = []
+	for requested_name: String in requested_items:
+		var icon: Texture2D = find_food_icon(requested_name)
+		if icon == null:
+			# Ainda sem recurso cadastrado: exibe os nomes no mesmo balão.
+			speech_bubble.show_dialogue(" + ".join(requested_items))
+			return
+		icons.append(icon)
+
+	speech_bubble.show_order(icons)
+
+
+func find_food_icon(food_name: String) -> Texture2D:
+	for food: FoodData in food_catalog:
+		if food == null:
+			continue
+		if food.item_name.strip_edges().to_lower() == food_name.strip_edges().to_lower():
+			return food.icon
+	return null
 
 
 # =========================================================
@@ -728,6 +797,10 @@ func show_message(
 # =========================================================
 
 func try_find_chat_partner() -> bool:
+	# Pedidos em atendimento têm prioridade sobre conversas ambientais.
+	var manager: Node = _ambient_manager()
+	if manager != null and manager._has_active_order():
+		return false
 	# Pega todos os clientes do cenário
 	var others: Array[Node] = get_tree().get_nodes_in_group("customers")
 	
@@ -751,6 +824,8 @@ func try_find_chat_partner() -> bool:
 
 
 func start_chat_with(partner: Customer, is_initiator: bool, time: float) -> void:
+	_release_ambient_dialogue()
+	clear_dialogue_bubble()
 	current_state = State.CHATTING
 	chat_partner = partner
 	chat_timer = time
@@ -772,6 +847,7 @@ func start_chat_with(partner: Customer, is_initiator: bool, time: float) -> void
 		]
 		var chosen_dialog: Array = dialogs.pick_random()
 		
-		# Define o próprio texto e o texto do amigo
-		message_label.text = str(chosen_dialog[0])
-		partner.message_label.text = str(chosen_dialog[1])
+		# Apenas um balão global. O parceiro conversa, mas não exibe outro.
+		var manager: Node = _ambient_manager()
+		if manager != null:
+			manager.request_dialogue(self, str(chosen_dialog[0]))

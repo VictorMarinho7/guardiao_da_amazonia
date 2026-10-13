@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://dhhh81q5brsv3"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_ue7w8"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_y1ik7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k8y0x"]
+atlas = ExtResource("1_ue7w8")
+region = Rect2(2, 596, 28, 28)
+
+[resource]
+script = ExtResource("2_y1ik7")
+item_name = "Arroz"
+icon = SubResource("AtlasTexture_k8y0x")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

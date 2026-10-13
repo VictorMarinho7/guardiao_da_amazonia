@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://b2r1efhxkqef6"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_gebwt"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_tq3w8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gebwt"]
+atlas = ExtResource("1_gebwt")
+region = Rect2(67, 273, 30, 15)
+
+[resource]
+script = ExtResource("1_tq3w8")
+item_name = "Pacu"
+icon = SubResource("AtlasTexture_gebwt")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://da0t4og44r81g"]
+
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_rwtrm"]
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_y8oai"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y8oai"]
+atlas = ExtResource("1_y8oai")
+region = Rect2(132, 268, 32, 24)
+
+[resource]
+script = ExtResource("1_rwtrm")
+item_name = "Açaí"
+icon = SubResource("AtlasTexture_y8oai")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

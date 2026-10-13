@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://bx3r3l8buo406"]
+
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_11ni5"]
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_csfyv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_csfyv"]
+atlas = ExtResource("1_csfyv")
+region = Rect2(198, 66, 32, 32)
+
+[resource]
+script = ExtResource("1_11ni5")
+item_name = "Tomate"
+icon = SubResource("AtlasTexture_csfyv")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

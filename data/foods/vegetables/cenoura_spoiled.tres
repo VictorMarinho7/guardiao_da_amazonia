@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://cy1yvt3hju2ip"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_8e718"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_t44tg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8e718"]
+atlas = ExtResource("1_8e718")
+region = Rect2(198, 330, 32, 32)
+
+[resource]
+script = ExtResource("1_t44tg")
+item_name = "Cenoura"
+icon = SubResource("AtlasTexture_8e718")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

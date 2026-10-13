@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://dsvs6gm542ywf"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_47rk1"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_hru6t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_47rk1"]
+atlas = ExtResource("1_47rk1")
+region = Rect2(132, 793, 31, 31)
+
+[resource]
+script = ExtResource("1_hru6t")
+item_name = "Mamão"
+icon = SubResource("AtlasTexture_47rk1")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

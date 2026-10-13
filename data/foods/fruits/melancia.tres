@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://bt6a420kmuqa6"]
+
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_7agpi"]
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_vyolq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vyolq"]
+atlas = ExtResource("1_vyolq")
+region = Rect2(132, 402, 32, 20)
+
+[resource]
+script = ExtResource("1_7agpi")
+item_name = "Melancia"
+icon = SubResource("AtlasTexture_vyolq")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://ceudgbtv2ldfl"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_6ma8n"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_dpml8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cbkxu"]
+atlas = ExtResource("1_6ma8n")
+region = Rect2(66, 76, 32, 13)
+
+[resource]
+script = ExtResource("2_dpml8")
+item_name = "Tambaqui"
+icon = SubResource("AtlasTexture_cbkxu")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://lhopcagacwwo"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_xioxn"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_03a2a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5s1u1"]
+atlas = ExtResource("1_xioxn")
+region = Rect2(67, 729, 30, 27)
+
+[resource]
+script = ExtResource("2_03a2a")
+item_name = "Ovo"
+icon = SubResource("AtlasTexture_5s1u1")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

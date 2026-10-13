@@ -1,10 +1,7 @@
-[gd_scene format=3 uid="uid://coivd8p5dre26"]
+[gd_scene format=3 uid="uid://djble60k6ocdc"]
 
 [ext_resource type="Script" uid="uid://coolsmy0swje0" path="res://scripts/food_stall.gd" id="1_ojigg"]
-[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="2_755sj"]
 [ext_resource type="Texture2D" uid="uid://dij5tkymi6qma" path="res://assets/barracas.png" id="2_ojigg"]
-[ext_resource type="Resource" uid="uid://bbkjvyrq5otgf" path="res://data/foods/proteins/peixe_saudavel.tres" id="3_uai6g"]
-[ext_resource type="Resource" uid="uid://bu2vrw08afp6g" path="res://data/foods/unfit_foods/peixe_contaminado.tres" id="4_3e06l"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hqtcx"]
 atlas = ExtResource("2_ojigg")
@@ -18,8 +15,6 @@ size = Vector2(111, 16)
 [node name="FoodStallPeixes" type="StaticBody2D" unique_id=1506693563]
 script = ExtResource("1_ojigg")
 category_name = "Peixes"
-available_foods = Array[ExtResource("2_755sj")]([ExtResource("3_uai6g")])
-unfit_foods = Array[ExtResource("2_755sj")]([ExtResource("4_3e06l")])
 
 [node name="Visual" type="Sprite2D" parent="." unique_id=1331662489]
 scale = Vector2(3, 3)

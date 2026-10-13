@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://b5ldixfthcw2d"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_4gqkv"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_x5irf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4gqkv"]
+atlas = ExtResource("1_4gqkv")
+region = Rect2(66, 531, 32, 26)
+
+[resource]
+script = ExtResource("1_x5irf")
+item_name = "Carne de caça"
+icon = SubResource("AtlasTexture_4gqkv")
+metadata/_custom_type_script = "uid://ov8fg7ija4th"

@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://gl3rdftktetn" path="res://scenes/food_stall_proteinas.tscn" id="6_85g3d"]
 [ext_resource type="PackedScene" uid="uid://c8f555vx1fbti" path="res://scenes/food_stall_frutas.tscn" id="7_choun"]
 [ext_resource type="PackedScene" uid="uid://clfnd5pd8j7h" path="res://scenes/ui/stall_menu.tscn" id="7_o6xl0"]
-[ext_resource type="PackedScene" uid="uid://coivd8p5dre26" path="res://scenes/food_stall_peixes.tscn" id="8_trceg"]
 [ext_resource type="PackedScene" uid="uid://cg4amd5f5nfcs" path="res://scenes/food_stall_hortalicas.tscn" id="9_a8y0u"]
 [ext_resource type="PackedScene" uid="uid://bqcquurp2rgo5" path="res://scenes/sauim.tscn" id="9_ya4ey"]
 [ext_resource type="Script" uid="uid://bw73ddscyt8xe" path="res://scripts/camera_2d.gd" id="11_2f3dj"]
@@ -68,6 +67,7 @@ script = ExtResource("1_jyhfs")
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
+debug_mode = true
 debug_start_completed_orders = 19
 
 [node name="Background" type="Sprite2D" parent="." unique_id=987169336]
@@ -108,10 +108,6 @@ y_sort_enabled = true
 position = Vector2(959, 1022)
 scale = Vector2(2, 2)
 
-[node name="StallPeixes" parent="." unique_id=423651368 instance=ExtResource("8_trceg")]
-position = Vector2(1304, 418)
-scale = Vector2(2, 2)
-
 [node name="StallHortalicas" parent="." unique_id=1015103205 instance=ExtResource("9_a8y0u")]
 position = Vector2(2263, 1040)
 scale = Vector2(2, 2)
@@ -126,7 +122,7 @@ customer_scene = ExtResource("4_tbgi4")
 position = Vector2(58, 461)
 
 [node name="ServicePoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=487254131]
-position = Vector2(654, 465)
+position = Vector2(874, 544)
 
 [node name="ExitPoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=1987930566]
 position = Vector2(1211, 459)
@@ -432,7 +428,6 @@ theme_override_font_sizes/font_size = 22
 text = "Jogar novamente"
 
 [node name="StallMenu" parent="." unique_id=1987879512 groups=["stall_menu"] instance=ExtResource("7_o6xl0")]
-visible = false
 
 [node name="Tree" parent="." unique_id=1571071575 instance=ExtResource("14_a8y0u")]
 position = Vector2(124, 281)

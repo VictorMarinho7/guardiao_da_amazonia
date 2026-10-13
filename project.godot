@@ -15,6 +15,10 @@ run/main_scene="uid://co0vn6acpboi5"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+AmbientDialogueManager="*uid://b0pr8l3qb2mub"
+
 [display]
 
 window/size/viewport_width=1280

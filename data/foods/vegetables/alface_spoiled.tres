@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://q87yadqhgoxk"]
+
+[ext_resource type="Texture2D" uid="uid://cc6bkkd0cqto7" path="res://data/foods/alimentos_30.png" id="1_0yvg6"]
+[ext_resource type="Script" uid="uid://ov8fg7ija4th" path="res://scripts/food_data.gd" id="1_qqg1j"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0yvg6"]
+atlas = ExtResource("1_0yvg6")
+region = Rect2(198, 463, 32, 30)
+
+[resource]
+script = ExtResource("1_qqg1j")
+item_name = "Alface"
+icon = SubResource("AtlasTexture_0yvg6")
+is_spoiled = true
+metadata/_custom_type_script = "uid://ov8fg7ija4th"
