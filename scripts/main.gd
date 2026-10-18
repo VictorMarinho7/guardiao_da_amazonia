@@ -219,6 +219,16 @@ var order_result_visible: bool = false
 
 var last_order: Array[String] = []
 
+# Cada cliente guarda seu próprio tempo e pontuação.
+var customer_order_times: Dictionary = {}
+var order_customer_focus: Customer = null
+
+@export_category("Fluxo de clientes")
+# Ative somente após validar os pedidos independentes com 1 cliente.
+@export var enable_multiple_customers: bool = false
+@export var randomize_customer_capacity: bool = true
+
+
 var reaction_sequence: int = 0
 
 
@@ -302,7 +312,7 @@ func _ready() -> void:
 	update_order_points_display()
 
 	update_unfit_foods_progression()
-
+	update_customer_capacity()
 
 	call_deferred(
 		"_show_sauim_intro"
@@ -459,9 +469,8 @@ func _process(
 		delta
 	)
 
-	update_current_order_timer(
-		delta
-	)
+	update_current_order_timer(delta)
+	update_order_display(null)
 
 
 func update_mission_timer(
@@ -499,108 +508,48 @@ func update_mission_timer(
 		)
 
 
-func update_current_order_timer(
-	delta: float
-) -> void:
-	if not order_active:
-		return
-
-	order_elapsed_time += delta
-
-	var new_points: int = \
-		calculate_current_order_points()
-
-	if new_points == current_order_points:
-		return
-
-	current_order_points = new_points
-
+func update_current_order_timer(delta: float) -> void:
+	for candidate in customer_order_times.keys():
+		if not is_instance_valid(candidate) or candidate.completed:
+			customer_order_times.erase(candidate)
+			continue
+		customer_order_times[candidate] = float(customer_order_times[candidate]) + delta
 	update_order_points_display()
 
 
-# =========================================================
-# PONTUAÇÃO DO PEDIDO
-# =========================================================
-
-func start_order_timer() -> void:
-	order_active = true
-
+func start_order_timer(customer: Customer) -> void:
+	if not is_instance_valid(customer):
+		return
+	customer_order_times[customer] = 0.0
+	order_customer_focus = customer
 	order_result_visible = false
-
-	order_elapsed_time = 0.0
-
-	current_order_points = \
-		get_safe_order_max_points()
-
 	update_order_points_display()
 
 
-func finish_order_timer(
-	final_points: int
-) -> void:
-	order_active = false
-
+func finish_order_timer(customer: Customer, final_points: int) -> void:
+	customer_order_times.erase(customer)
 	order_result_visible = true
-
-	current_order_points = maxi(
-		final_points,
-		0
-	)
-
+	current_order_points = maxi(final_points, 0)
+	if order_customer_focus == customer:
+		order_customer_focus = null
 	update_order_points_display()
 
 
 func clear_order_timer() -> void:
-	order_active = false
-
 	order_result_visible = false
-
-	order_elapsed_time = 0.0
-
 	current_order_points = 0
-	
 	if is_instance_valid(painel_feedback):
 		painel_feedback.hide()
-
 	update_order_points_display()
 
 
-func calculate_current_order_points() -> int:
-	var maximum: int = \
-		get_safe_order_max_points()
-
-	var minimum: int = clampi(
-		order_min_points,
-		0,
-		maximum
-	)
-
-	var safe_base_time: float = maxf(
-		order_base_time,
-		0.0
-	)
-
-	var delay: float = maxf(
-		order_elapsed_time - safe_base_time,
-		0.0
-	)
-
-	var loss_per_second: int = maxi(
-		points_lost_per_second,
-		0
-	)
-
-	var lost_points: int = int(
-		delay * float(
-			loss_per_second
-		)
-	)
-
-	return clampi(
-		maximum - lost_points,
-		minimum,
-		maximum
-	)
+func calculate_current_order_points(customer: Customer) -> int:
+	var maximum: int = get_safe_order_max_points()
+	var minimum: int = clampi(order_min_points, 0, maximum)
+	var elapsed: float = float(customer_order_times.get(customer, 0.0))
+	var delay: float = maxf(elapsed - maxf(order_base_time, 0.0), 0.0)
+	var lost_points: int = int(delay * float(maxi(points_lost_per_second, 0)))
+	return clampi(maximum - lost_points, minimum, maximum)
 
 
 func get_safe_order_max_points() -> int:
@@ -636,7 +585,13 @@ func _on_customer_left(
 		return
 
 
-	clear_order_timer()
+	customer_order_times.erase(_customer)
+	if order_customer_focus == _customer:
+		order_customer_focus = null
+	if customer_order_times.is_empty():
+		clear_order_timer()
+	update_order_display(null)
+	update_order_points_display()
 
 
 # =========================================================
@@ -686,11 +641,8 @@ func generate_new_order(
 	last_order = \
 		new_order.duplicate()
 
-	update_order_display(
-		customer
-	)
-
-	start_order_timer()
+	start_order_timer(customer)
+	update_order_display(customer)
 
 
 func generate_order_for_current_stage() -> Array[String]:
@@ -804,111 +756,52 @@ func are_orders_equivalent(
 # ENTREGA
 # =========================================================
 
-func on_order_completed(
-	customer: Customer
-) -> void:
-	if game_finished:
+func on_order_completed(customer: Customer) -> void:
+	if game_finished or not is_instance_valid(customer):
 		return
-
 	if customer.last_delivery_had_spoiled_food:
-		handle_spoiled_delivery(
-			customer
-		)
-
-		return
-
-	handle_correct_delivery()
+		handle_spoiled_delivery(customer)
+	else:
+		handle_correct_delivery(customer)
+	update_order_display(null)
+	update_order_points_display()
 
 
-func handle_correct_delivery() -> void:
-	var earned_points: int = \
-		calculate_current_order_points()
-
-	finish_order_timer(
-		earned_points
-	)
-
+func handle_correct_delivery(customer: Customer) -> void:
+	var earned_points: int = calculate_current_order_points(customer)
+	finish_order_timer(customer, earned_points)
 	completed_orders += 1
-
 	score += earned_points
-	
 	painel_feedback.exibir_resultado(true)
-
-	show_player_reaction(
-		reaction_happy
-	)
-
+	show_player_reaction(reaction_happy)
 	animate_reaction_success()
-
 	update_unfit_foods_progression()
-
+	update_customer_capacity()
 	update_progress_display()
-
 	update_score_display()
-
-
 	if completed_orders >= target_orders:
-		finish_mission(
-			true
-		)
-
+		finish_mission(true)
 		return
-
 	show_sauim_progression_message()
 
 
-func handle_spoiled_delivery(
-	customer: Customer
-) -> void:
-	finish_order_timer(
-		0
-	)
-
-	completed_orders = maxi(
-		completed_orders - 1,
-		0
-	)
-	
+func handle_spoiled_delivery(customer: Customer) -> void:
+	finish_order_timer(customer, 0)
+	completed_orders = maxi(completed_orders - 1, 0)
 	painel_feedback.exibir_resultado(false)
-
-	show_player_reaction(
-		reaction_confused
-	)
-
+	show_player_reaction(reaction_confused)
 	animate_reaction_error()
-
 	update_unfit_foods_progression()
-
+	update_customer_capacity()
 	update_progress_display()
-
 	update_score_display()
-
-
-	var spoiled_names: Array[String] = \
-		customer.get_last_spoiled_food_names()
-
-	var warning_text: String = (
-		"O alimento entregue estava deteriorado "
-		+ "ou contaminado."
-	)
-
+	var spoiled_names: Array[String] = customer.get_last_spoiled_food_names()
+	var warning_text: String = "O alimento entregue estava deteriorado ou contaminado."
 	if not spoiled_names.is_empty():
-		warning_text = (
-			", ".join(
-				spoiled_names
-			)
-			+ " não estava próprio para consumo. "
-			+ "Você perdeu 1 pedido concluído."
-		)
+		warning_text = ", ".join(spoiled_names) + " não estava próprio para consumo. Você perdeu 1 pedido concluído."
+	if is_instance_valid(sauim):
+		sauim.show_tip(warning_text, 6.0, &"alert")
 
-	if is_instance_valid(
-		sauim
-	):
-		sauim.show_tip(
-			warning_text,
-			6.0,
-			&"alert"
-		)
 
 
 # =========================================================
@@ -1127,28 +1020,29 @@ func update_inventory_selection_visual() -> void:
 # HUD
 # =========================================================
 
-func update_order_display(
-	customer: Customer
-) -> void:
+func get_focused_customer() -> Customer:
+	var nearest: Customer = null
+	var shortest: float = INF
+	for candidate in customer_order_times.keys():
+		if not is_instance_valid(candidate) or candidate.completed:
+			continue
+		if candidate.current_state != Customer.State.WAITING_FOR_ORDER:
+			continue
+		var distance: float = player.global_position.distance_squared_to(candidate.global_position)
+		if distance < shortest:
+			shortest = distance
+			nearest = candidate
+	return nearest
 
+
+func update_order_display(_customer: Customer) -> void:
+	var customer: Customer = get_focused_customer()
 	if customer == null:
-		mission_order_text.text = \
-			"Pedido: Aguardando cliente..."
-
+		mission_order_text.text = "Pedido: Aguardando cliente..."
 		return
-
-	if customer.requested_items.is_empty():
-		mission_order_text.text = \
-			"Pedido: Aguardando..."
-
-		return
-
-	mission_order_text.text = (
-		"Pedido: "
-		+ " + ".join(
-			customer.requested_items
-		)
-	)
+	var count: int = customer_order_times.size()
+	var prefix: String = "Pedido: " if count <= 1 else "Próximo (%d): " % count
+	mission_order_text.text = prefix + " + ".join(customer.requested_items)
 
 
 func update_progress_display() -> void:
@@ -1196,31 +1090,26 @@ func update_timer_display() -> void:
 
 
 func update_order_points_display() -> void:
-	if order_active:
-		order_points_label.text = (
-			"Valor do pedido: "
-			+ str(
-				current_order_points
-			)
-			+ " pontos"
-		)
-
+	var customer: Customer = get_focused_customer()
+	if customer != null:
+		order_points_label.text = "Valor do pedido: %d pontos" % calculate_current_order_points(customer)
 		return
-
 	if order_result_visible:
-		order_points_label.text = (
-			"Pontos do pedido: "
-			+ str(
-				current_order_points
-			)
-		)
-
-		return
-
-	order_points_label.text = \
-		"Valor do pedido: --"
+		order_points_label.text = "Pontos do pedido: %d" % current_order_points
+	else:
+		order_points_label.text = "Valor do pedido: --"
 
 
+func update_customer_capacity() -> void:
+	var capacity: int = 1
+	if enable_multiple_customers:
+		var maximum: int = 1
+		if completed_orders >= 10:
+			maximum = 3
+		elif completed_orders >= 4:
+			maximum = 2
+		capacity = randi_range(1, maximum) if randomize_customer_capacity else maximum
+	customer_manager.set_max_active_customers(capacity)
 
 
 # =========================================================
@@ -1347,6 +1236,7 @@ func finish_mission(
 	game_finished = true
 
 	order_active = false
+	customer_order_times.clear()
 
 	player.clear_inventory_selection()
 

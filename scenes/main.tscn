@@ -67,8 +67,8 @@ script = ExtResource("1_jyhfs")
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
-debug_mode = true
-debug_start_completed_orders = 19
+debug_start_completed_orders = 4
+enable_multiple_customers = true
 
 [node name="Background" type="Sprite2D" parent="." unique_id=987169336]
 position = Vector2(1288, 725)
@@ -119,13 +119,24 @@ customer_scene = ExtResource("4_tbgi4")
 [node name="CustomerRoute" type="Node2D" parent="CustomerManager" unique_id=60407542]
 
 [node name="EntryPoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=1691067514]
-position = Vector2(58, 461)
+position = Vector2(42, 921)
 
 [node name="ServicePoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=487254131]
-position = Vector2(874, 544)
+position = Vector2(1317, 919)
+
+[node name="ServicePoints" type="Node2D" parent="CustomerManager/CustomerRoute" unique_id=1649980500]
+
+[node name="ServicePoint1" type="Marker2D" parent="CustomerManager/CustomerRoute/ServicePoints" unique_id=1174509529]
+position = Vector2(235, 1016)
+
+[node name="ServicePoint2" type="Marker2D" parent="CustomerManager/CustomerRoute/ServicePoints" unique_id=1529136305]
+position = Vector2(1694, 588)
+
+[node name="ServicePoint3" type="Marker2D" parent="CustomerManager/CustomerRoute/ServicePoints" unique_id=7697721]
+position = Vector2(1969, 1194)
 
 [node name="ExitPoint" type="Marker2D" parent="CustomerManager/CustomerRoute" unique_id=1987930566]
-position = Vector2(1211, 459)
+position = Vector2(2480, 909)
 
 [node name="WanderPoints" type="Node2D" parent="CustomerManager/CustomerRoute" unique_id=1727073134]
 
@@ -474,10 +485,10 @@ rotation = 6.2879663
 scale = Vector2(2, 2)
 
 [node name="Flor1" parent="." unique_id=1271467739 instance=ExtResource("19_0ld40")]
-position = Vector2(358, 805)
+position = Vector2(307, 444)
 
 [node name="Flor2" parent="." unique_id=817435657 instance=ExtResource("19_0ld40")]
-position = Vector2(598, 806)
+position = Vector2(257, 441)
 
 [node name="Flor3" parent="." unique_id=1337670688 instance=ExtResource("20_gqmmt")]
 position = Vector2(1190, 529)
@@ -486,19 +497,19 @@ position = Vector2(1190, 529)
 position = Vector2(1427, 531)
 
 [node name="Flor5" parent="." unique_id=1649328192 instance=ExtResource("19_0ld40")]
-position = Vector2(1861, 803)
+position = Vector2(2244, 488)
 
 [node name="Flor6" parent="." unique_id=1191965941 instance=ExtResource("20_gqmmt")]
-position = Vector2(2102, 807)
+position = Vector2(2379, 493)
 
 [node name="Flor7" parent="." unique_id=654099711 instance=ExtResource("20_gqmmt")]
-position = Vector2(844, 1137)
+position = Vector2(821, 1359)
 
 [node name="Flor8" parent="." unique_id=883033775 instance=ExtResource("19_0ld40")]
-position = Vector2(1084, 1135)
+position = Vector2(1049, 1361)
 
 [node name="Flor9" parent="." unique_id=2109229742 instance=ExtResource("19_0ld40")]
-position = Vector2(2147, 1152)
+position = Vector2(2188, 1296)
 
 [node name="Flor10" parent="." unique_id=1444550839 instance=ExtResource("20_gqmmt")]
-position = Vector2(2387, 1154)
+position = Vector2(2358, 1308)

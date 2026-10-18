@@ -145,14 +145,23 @@ func _physics_process(delta: float) -> void:
 		chat_cooldown -= delta
 
 	match current_state:
-		State.ENTERING, State.WANDERING:
-			# Se pode conversar, tenta achar um parceiro perto
+		State.ENTERING, State.GOING_TO_SERVICE:
+			# Clientes ativos seguem direto ao ponto reservado.
+			# Sem passeios ou conversas antes do pedido.
+			if global_position.distance_to(service_position) <= 4.0:
+				arrive_at_service()
+			else:
+				move_towards_position(service_position)
+
+		State.WANDERING:
+			# Passeios e conversas são exclusivos dos moradores ambientais.
+			if not is_ambient:
+				current_state = State.GOING_TO_SERVICE
+				return
 			if chat_cooldown <= 0.0 and try_find_chat_partner():
-				return # Interrompe o movimento pois entrou no estado CHATTING
-			
+				return
 			move_towards_position(wander_target)
 			wander_timeout -= delta
-			
 			if global_position.distance_to(wander_target) <= 4.0 or wander_timeout <= 0.0:
 				start_socializing()
 
@@ -199,13 +208,6 @@ func _physics_process(delta: float) -> void:
 					else:
 						current_state = State.GOING_TO_SERVICE
 
-		# Vai até o balcão fazer o pedido
-		State.GOING_TO_SERVICE:
-			move_towards_position(service_position)
-			
-			if global_position.distance_to(service_position) <= 4.0:
-				arrive_at_service()
-
 		State.WAITING_FOR_ORDER:
 			velocity = Vector2.ZERO
 			play_animation(&"idle")
@@ -248,11 +250,12 @@ func start_customer_route(
 	speech_bubble.hide_bubble()
 	interaction_collision.set_deferred("disabled", true)
 
-	# Inicia a lógica de passeio
-	wanders_left = randi_range(1, 3) # Ele vai parar de 1 a 3 vezes no mapa
+	# Cliente ativo: sem paradas aleatórias antes do atendimento.
+	wanders_left = 0
 	current_state = State.ENTERING
-	pick_random_wander_target()
-	
+	chat_partner = null
+	chat_timer = 0.0
+	velocity = Vector2.ZERO
 	play_animation(&"walk_right")
 
 
@@ -797,6 +800,9 @@ func find_food_icon(food_name: String) -> Texture2D:
 # =========================================================
 
 func try_find_chat_partner() -> bool:
+	# Apenas moradores ambientais conversam entre si.
+	if not is_ambient:
+		return false
 	# Pedidos em atendimento têm prioridade sobre conversas ambientais.
 	var manager: Node = _ambient_manager()
 	if manager != null and manager._has_active_order():
@@ -808,9 +814,11 @@ func try_find_chat_partner() -> bool:
 		# Ignora a si mesmo e nós que não são Customer
 		if other == self or not (other is Customer):
 			continue
-			
-		# Verifica se o outro também está passeando ou parado e livre pra conversar
-		if other.current_state in [State.ENTERING, State.WANDERING, State.SOCIALIZING]:
+		if not other.is_ambient:
+			continue
+
+		# Só conversa com outros moradores disponíveis.
+		if other.current_state in [State.WANDERING, State.SOCIALIZING]:
 			if other.chat_cooldown <= 0.0:
 				# Checa a distância (45.0 é um bom valor de proximidade)
 				if global_position.distance_to(other.global_position) < 45.0:
@@ -843,7 +851,7 @@ func start_chat_with(partner: Customer, is_initiator: bool, time: float) -> void
 			["As frutas estão ótimas.", "Vou levar algumas."],
 			["Viu o Sauim por aí?", "Acho que sim!"],
 			["A feira tá cheia hoje.", "Sempre aos finais de semana!"],
-			["Hummm... cheiro bom!", "É da barraca de peixes!"]
+			["Hummm... cheiro bom!", "É da barraca de proteínas!"]
 		]
 		var chosen_dialog: Array = dialogs.pick_random()
 		

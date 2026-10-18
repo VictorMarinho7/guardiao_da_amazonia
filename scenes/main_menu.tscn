@@ -1,140 +1,211 @@
 [gd_scene format=3 uid="uid://cbdxbe8mgd6vw"]
 
 [ext_resource type="Script" uid="uid://l8mxjf75xk8u" path="res://scenes/main_menu.gd" id="1_l6cm7"]
+[ext_resource type="Theme" uid="uid://bpkm4fobb8qua" path="res://scenes/amazon_theme.tres" id="1_tbmy8"]
+[ext_resource type="Texture2D" uid="uid://5bn3ivea8drn" path="res://assets/ui/backgroud_menu.png" id="2_8ln24"]
+[ext_resource type="Texture2D" uid="uid://dlmmfdoh6xbhe" path="res://assets/ui/logo_menu.png" id="3_rtw2f"]
+[ext_resource type="Texture2D" uid="uid://b3dli5kmwvhdg" path="res://assets/ui/botao_separado.png" id="4_oa1go"]
+[ext_resource type="FontFile" uid="uid://bmurncvl25m2s" path="res://fonts/PixelifySans-VariableFont_wght.ttf" id="4_tbmy8"]
+[ext_resource type="Texture2D" uid="uid://batfnlkrlhaw0" path="res://assets/ui/botao_separado_interagido.png" id="5_tbmy8"]
+[ext_resource type="Texture2D" uid="uid://c0vk2fewwg1t2" path="res://assets/ui/interface_configuracoes.png" id="6_rtw2f"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_106rf"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.12941177, 0.41960785, 0.19607843, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_106rf"]
+texture = ExtResource("4_oa1go")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_amptk"]
+texture = ExtResource("5_tbmy8")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_shn1o"]
+texture = ExtResource("5_tbmy8")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_du5x8"]
+texture = ExtResource("4_oa1go")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nj236"]
+texture = ExtResource("5_tbmy8")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_814ml"]
+texture = ExtResource("5_tbmy8")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bko7p"]
+texture = ExtResource("4_oa1go")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ppmgh"]
+texture = ExtResource("5_tbmy8")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_kjgiv"]
+texture = ExtResource("5_tbmy8")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l6cm7"]
+content_margin_left = 28.0
+content_margin_top = 28.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+bg_color = Color(0.28627452, 0.1882353, 0.12156863, 0.9411765)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.7882353, 0.60784316, 0.3137255, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shn1o"]
-bg_color = Color(0.1882353, 0.56078434, 0.25882354, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 0.84313726, 0.42745098, 1)
+border_color = Color(0.827451, 0.6431373, 0.35686275, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_amptk"]
-bg_color = Color(0.47058824, 0.3137255, 0.1764706, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ekxnf"]
+bg_color = Color(0.14117648, 0.41960785, 0.21960784, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.7882353, 0.60784316, 0.3137255, 1)
+border_color = Color(0.827451, 0.6431373, 0.35686275, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bko7p"]
-bg_color = Color(0.5882353, 0.39607844, 0.22745098, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kjgiv"]
-bg_color = Color(0.4745098, 0.3137255, 0.17254902, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.7882353, 0.60784316, 0.3137255, 1)
-corner_radius_top_left = 35
-corner_radius_top_right = 35
-corner_radius_bottom_right = 35
-corner_radius_bottom_left = 35
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l6cm7"]
-content_margin_left = 25.0
-content_margin_top = 25.0
-content_margin_right = 25.0
-content_margin_bottom = 25.0
-bg_color = Color(0.39607844, 0.25882354, 0.13333334, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.7882353, 0.60784316, 0.3137255, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ekxnf"]
-bg_color = Color(0.14117648, 0.41960785, 0.19607843, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rtw2f"]
+bg_color = Color(0.09803922, 0.3019608, 0.16862746, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.7882353, 0.60784316, 0.3137255, 1)
+border_color = Color(0.827451, 0.6431373, 0.35686275, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bqqt6"]
-bg_color = Color(0.1882353, 0.56078434, 0.25882354, 1)
+bg_color = Color(0.19607843, 0.53333336, 0.2784314, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ppmgh"]
-content_margin_left = 25.0
-content_margin_top = 25.0
-content_margin_right = 25.0
-content_margin_bottom = 25.0
-bg_color = Color(0.39607844, 0.25882354, 0.13333334, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.81960785, 0.627451, 0.32156864, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_du5x8"]
+bg_color = Color(0.32156864, 0.22745098, 0.13333334, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.8235294, 0.6431373, 0.35686275, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nj236"]
+bg_color = Color(0.39215687, 0.6392157, 0.2901961, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="MainMenu" type="Control" unique_id=914848116]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_tbmy8")
 script = ExtResource("1_l6cm7")
 
-[node name="Background" type="ColorRect" parent="." unique_id=2146977251]
+[node name="Background" type="TextureRect" parent="." unique_id=342848061]
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.09019608, 0.41960785, 0.5058824, 1)
+mouse_filter = 2
+texture = ExtResource("2_8ln24")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundOverlay" type="ColorRect" parent="." unique_id=58196939]
+modulate = Color(1, 1, 1, 0.23529412)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
 
 [node name="LogoContainer" type="CenterContainer" parent="." unique_id=940540419]
+custom_minimum_size = Vector2(485, 274)
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 8
 anchor_left = 0.5
+anchor_top = 0.5
 anchor_right = 0.5
-offset_left = -269.5
-offset_top = 130.0
-offset_right = 331.5
-offset_bottom = 197.0
+anchor_bottom = 0.5
+offset_left = -305.5
+offset_top = -340.0
+offset_right = 305.5
+offset_bottom = -66.0
 grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Title" type="Label" parent="LogoContainer" unique_id=1569395326]
+[node name="LogoHolder" type="Control" parent="LogoContainer" unique_id=655509497]
+custom_minimum_size = Vector2(485, 274)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.7647059, 0.3019608, 1)
-theme_override_font_sizes/font_size = 48
-text = "GUARDIÃO DA AMAZÔNIA"
-horizontal_alignment = 1
+
+[node name="Logo" type="TextureRect" parent="LogoContainer/LogoHolder" unique_id=1227893968]
+texture_filter = 1
+custom_minimum_size = Vector2(485, 274)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -242.5
+offset_top = -137.0
+offset_right = 242.5
+offset_bottom = 137.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_rtw2f")
+expand_mode = 1
+stretch_mode = 4
 
 [node name="MenuContainer" type="VBoxContainer" parent="." unique_id=1400195369]
 layout_mode = 1
@@ -143,45 +214,48 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -215.0
-offset_top = -10.0
-offset_right = 265.0
-offset_bottom = 170.0
+offset_left = -240.0
+offset_top = -34.5
+offset_right = 240.0
+offset_bottom = 234.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 12
 
 [node name="StartButton" type="Button" parent="MenuContainer" unique_id=200134450]
 custom_minimum_size = Vector2(480, 85)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9411765, 0.8117647, 1)
+theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_fonts/font = ExtResource("4_tbmy8")
 theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_106rf")
-theme_override_styles/hover = SubResource("StyleBoxFlat_shn1o")
+theme_override_styles/normal = SubResource("StyleBoxTexture_106rf")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_amptk")
+theme_override_styles/hover = SubResource("StyleBoxTexture_shn1o")
 text = "▶ INICIAR JOGO"
+
+[node name="SettingsButton" type="Button" parent="MenuContainer" unique_id=536100835]
+custom_minimum_size = Vector2(0, 85)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxTexture_du5x8")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_nj236")
+theme_override_styles/hover = SubResource("StyleBoxTexture_814ml")
+text = "⚙ CONFIGURAÇÕES"
 
 [node name="CreditsButton" type="Button" parent="MenuContainer" unique_id=411830354]
 custom_minimum_size = Vector2(0, 65)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_amptk")
-theme_override_styles/hover = SubResource("StyleBoxFlat_bko7p")
+theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_colors/font_pressed_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxTexture_bko7p")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_ppmgh")
+theme_override_styles/hover = SubResource("StyleBoxTexture_kjgiv")
 text = "CRÉDITOS"
-
-[node name="SettingsButton" type="Button" parent="." unique_id=1894333905]
-custom_minimum_size = Vector2(70, 70)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -95.0
-offset_top = 25.0
-offset_right = -25.0
-offset_bottom = 95.0
-grow_horizontal = 0
-theme_override_colors/font_color = Color(1, 0.9411765, 0.8117647, 1)
-theme_override_font_sizes/font_size = 38
-theme_override_styles/normal = SubResource("StyleBoxFlat_kjgiv")
-text = "⚙"
 
 [node name="CreditsPanel" type="PanelContainer" parent="." unique_id=612299159]
 visible = false
@@ -206,18 +280,18 @@ theme_override_constants/separation = 20
 
 [node name="CreditsTitle" type="Label" parent="CreditsPanel/VBoxContainer" unique_id=999700224]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8117647, 0.4117647, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 0.83137256, 0.46666667, 1)
+theme_override_font_sizes/font_size = 40
 text = "CRÉDITOS"
 horizontal_alignment = 1
 
 [node name="CreditsText" type="Label" parent="CreditsPanel/VBoxContainer" unique_id=1585234098]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9411765, 0.8117647, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
 text = "GUARDIÃO DA AMAZÔNIA
 
-Um jogo de aventura e preservação ambiental
+Uma aventura pela preservação ambiental
 
 DESENVOLVIMENTO
 Equipe Guardião da Amazônia
@@ -232,16 +306,18 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="BackButton" type="Button" parent="CreditsPanel/VBoxContainer" unique_id=184552309]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.9411765, 0.8156863, 1)
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_ekxnf")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rtw2f")
 theme_override_styles/hover = SubResource("StyleBoxFlat_bqqt6")
-text = "VOLTAR"
+text = "← VOLTAR"
 
-[node name="SettingsPanel" type="PanelContainer" parent="." unique_id=520558223]
+[node name="SettingsPanel" type="Control" parent="." unique_id=88674106]
 visible = false
-custom_minimum_size = Vector2(480, 380)
+custom_minimum_size = Vector2(498, 498)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -254,34 +330,196 @@ offset_right = 240.0
 offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_ppmgh")
 
-[node name="SettingsVBox" type="VBoxContainer" parent="SettingsPanel" unique_id=1450505624]
-layout_mode = 2
-theme_override_constants/separation = 18
+[node name="DimBackground" type="ColorRect" parent="SettingsPanel" unique_id=1506603361]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.43137255)
 
-[node name="SettingsTitle" type="Label" parent="SettingsPanel/SettingsVBox" unique_id=677280535]
-layout_mode = 2
+[node name="PanelBackground" type="TextureRect" parent="SettingsPanel" unique_id=404459911]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_rtw2f")
+
+[node name="PanelFill" type="ColorRect" parent="SettingsPanel" unique_id=398181622]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 478.0
+offset_bottom = 478.0
+color = Color(0.16470589, 0.105882354, 0.07058824, 0.10980392)
+
+[node name="SettingsTitle" type="Label" parent="SettingsPanel" unique_id=677280535]
+layout_mode = 0
+offset_left = 90.0
+offset_top = -55.0
+offset_right = 408.0
+offset_bottom = -10.0
+theme_override_font_sizes/font_size = 30
 text = "CONFIGURAÇÕES"
+horizontal_alignment = 1
 
-[node name="MusicLabel" type="Label" parent="SettingsPanel/SettingsVBox" unique_id=2101945707]
+[node name="MusicContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=2130795966]
+layout_mode = 1
+offset_left = 90.0
+offset_top = 78.0
+offset_right = 408.0
+offset_bottom = 150.0
+theme_override_constants/separation = 8
+
+[node name="MusicLabel" type="Label" parent="SettingsPanel/MusicContainer" unique_id=2101945707]
 layout_mode = 2
-text = "Volume da Música"
+theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_font_sizes/font_size = 19
+text = "MÚSICA"
+horizontal_alignment = 1
 
-[node name="MusicSlider" type="HSlider" parent="SettingsPanel/SettingsVBox" unique_id=251246549]
+[node name="MusicSlider" type="HSlider" parent="SettingsPanel/MusicContainer" unique_id=251246549]
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 value = 70.0
 
-[node name="SfxLabel" type="Label" parent="SettingsPanel/SettingsVBox" unique_id=1187151415]
-layout_mode = 2
-text = "Efeitos Sonoros"
+[node name="SfxContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=1169060805]
+layout_mode = 1
+offset_left = 90.0
+offset_top = 214.0
+offset_right = 408.0
+offset_bottom = 286.0
+theme_override_constants/separation = 8
 
-[node name="SfxSlider" type="HSlider" parent="SettingsPanel/SettingsVBox" unique_id=630278815]
+[node name="SfxLabel" type="Label" parent="SettingsPanel/SfxContainer" unique_id=1187151415]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_font_sizes/font_size = 19
+text = "EFEITOS SONOROS"
+horizontal_alignment = 1
+
+[node name="SfxSlider" type="HSlider" parent="SettingsPanel/SfxContainer" unique_id=630278815]
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 value = 85.0
 
-[node name="SettingsBackButton" type="Button" parent="SettingsPanel/SettingsVBox" unique_id=1516504831]
+[node name="LanguageContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=1089202993]
+layout_mode = 1
+offset_left = 90.0
+offset_top = 350.0
+offset_right = 408.0
+offset_bottom = 422.0
+theme_override_constants/separation = 8
+
+[node name="LanguageLabel" type="Label" parent="SettingsPanel/LanguageContainer" unique_id=1196897703]
 layout_mode = 2
-text = "VOLTAR"
+theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
+theme_override_font_sizes/font_size = 19
+text = "IDIOMA"
+horizontal_alignment = 1
+
+[node name="LanguageSelector" type="OptionButton" parent="SettingsPanel/LanguageContainer" unique_id=524137365]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Português (Brasil)"
+popup/item_0/id = 0
+popup/item_1/text = "English"
+popup/item_1/id = 1
+
+[node name="SettingsBackButton" type="Button" parent="SettingsPanel" unique_id=1516504831]
+layout_mode = 0
+offset_top = -60.0
+offset_right = 55.0
+offset_bottom = -5.0
+theme_override_font_sizes/font_size = 30
+text = "←"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1366181587]
+
+[node name="LoadingScreen" type="Control" parent="." unique_id=612430545]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LoadingBackground" type="ColorRect" parent="LoadingScreen" unique_id=2006469276]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.18039216, 0.15686275, 1)
+
+[node name="LoadingContainer" type="CenterContainer" parent="LoadingScreen" unique_id=493419664]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LoadingVBox" type="VBoxContainer" parent="LoadingScreen/LoadingContainer" unique_id=907599832]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LogoHolder" type="Control" parent="LoadingScreen/LoadingContainer/LoadingVBox" unique_id=2080400974]
+custom_minimum_size = Vector2(404, 240)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="LoadingLogo" type="TextureRect" parent="LoadingScreen/LoadingContainer/LoadingVBox/LogoHolder" unique_id=1718863716]
+texture_filter = 1
+custom_minimum_size = Vector2(360, 203)
+layout_mode = 0
+offset_top = 6.0
+offset_right = 404.0
+offset_bottom = 234.0
+size_flags_horizontal = 4
+offset_transform_enabled = true
+mouse_filter = 2
+texture = ExtResource("3_rtw2f")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LoadingText" type="Label" parent="LoadingScreen/LoadingContainer/LoadingVBox" unique_id=918970311]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9411765, 0.80784315, 1)
+theme_override_font_sizes/font_size = 24
+text = "Preparando sua aventura..."
+horizontal_alignment = 1
+
+[node name="LoadingBar" type="ProgressBar" parent="LoadingScreen/LoadingContainer/LoadingVBox" unique_id=709529013]
+custom_minimum_size = Vector2(420, 28)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_du5x8")
+theme_override_styles/fill = SubResource("StyleBoxFlat_nj236")
+show_percentage = false
+
+[node name="LoadingPercent" type="Label" parent="LoadingScreen/LoadingContainer/LoadingVBox" unique_id=19098872]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8156863, 0.42352942, 1)
+theme_override_font_sizes/font_size = 20
+text = "0%"
+horizontal_alignment = 1
+
+[node name="LoadingTip" type="Label" parent="LoadingScreen/LoadingContainer/LoadingVBox" unique_id=461829447]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65882355, 0.78431374, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "Uma aventura pela preservação da Amazônia"
+horizontal_alignment = 1
+autowrap_mode = 3
