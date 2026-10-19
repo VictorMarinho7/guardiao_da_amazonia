@@ -7,7 +7,9 @@ extends Control
 const GAME_SCENE_PATH := "res://scenes/main.tscn"
 const SETTINGS_SAVE_PATH := "user://settings.cfg"
 
-const PANEL_ANIMATION_DURATION := 0.25
+const PANEL_ANIMATION_DURATION := 0.30 # Somente Configurações
+const PANEL_SLIDE_DISTANCE := 20.0
+const MENU_FADE_DURATION := 0.25
 const LOADING_FADE_DURATION := 0.30
 const MIN_LOADING_TIME := 8.0
 const LOADING_FINISH_DELAY := 0.4
@@ -32,8 +34,6 @@ const BUTTON_ANIMATION_DURATION := 0.12
 
 const DEFAULT_MUSIC_VOLUME := 70.0
 const DEFAULT_SFX_VOLUME := 85.0
-const LOCALE_PT := "pt_BR"
-const LOCALE_EN := "en"
 
 const LOADING_TIPS: Array[String] = [
 	"A Amazônia possui uma das maiores biodiversidades do planeta.",
@@ -50,6 +50,8 @@ const LOADING_TIPS: Array[String] = [
 # NÓS - MENU E PAINÉIS
 # =========================================================
 
+@onready var logo_container: CenterContainer = $LogoContainer
+@onready var menu_container: VBoxContainer = $MenuContainer
 @onready var menu_logo: TextureRect = $LogoContainer/LogoHolder/Logo
 @onready var start_button: Button = $MenuContainer/StartButton
 @onready var settings_button: Button = $MenuContainer/SettingsButton
@@ -59,10 +61,9 @@ const LOADING_TIPS: Array[String] = [
 @onready var credits_back_button: Button = $CreditsPanel/VBoxContainer/BackButton
 
 @onready var settings_panel: Control = $SettingsPanel
-@onready var settings_back_button: Button = $SettingsPanel/SettingsBackButton
+@onready var settings_back_button: Button = $SettingsPanel/BackContainer/SettingsBackButton
 @onready var music_slider: HSlider = $SettingsPanel/MusicContainer/MusicSlider
 @onready var sfx_slider: HSlider = $SettingsPanel/SfxContainer/SfxSlider
-@onready var language_selector: OptionButton = $SettingsPanel/LanguageContainer/LanguageSelector
 
 # =========================================================
 # NÓS - CARREGAMENTO
@@ -83,6 +84,8 @@ var active_panel: Control = null
 var is_closing_panel := false
 var is_loading := false
 var panel_tween: Tween
+var menu_visibility_tween: Tween
+var panel_base_positions: Dictionary = {}
 var loading_tween: Tween
 
 var menu_logo_intro_tween: Tween
@@ -111,13 +114,12 @@ func _ready() -> void:
 	credits_panel.hide()
 	settings_panel.hide()
 	loading_screen.hide()
-	credits_panel.modulate.a = 0.0
+	credits_panel.modulate.a = 1.0
 	settings_panel.modulate.a = 0.0
 	loading_screen.modulate.a = 0.0
 
-	_setup_panel(credits_panel)
 	_setup_panel(settings_panel)
-	_setup_languages()
+	panel_base_positions[settings_panel] = settings_panel.position
 	_load_settings()
 
 	start_button.pressed.connect(_on_start_pressed)
@@ -127,7 +129,6 @@ func _ready() -> void:
 	credits_back_button.pressed.connect(_on_credits_back_pressed)
 	music_slider.value_changed.connect(_on_music_changed)
 	sfx_slider.value_changed.connect(_on_sfx_changed)
-	language_selector.item_selected.connect(_on_language_selected)
 	loading_bar.value_changed.connect(_on_loading_progress_changed)
 
 	loading_bar.value = 0.0
@@ -145,6 +146,10 @@ func _ready() -> void:
 	print("Guardião da Amazônia - Menu inicializado!")
 
 func _exit_tree() -> void:
+	if panel_tween and panel_tween.is_running():
+		panel_tween.kill()
+	if menu_visibility_tween and menu_visibility_tween.is_running():
+		menu_visibility_tween.kill()
 	_stop_menu_logo_animation()
 	_stop_logo_animation()
 	_stop_loading_tips()
@@ -316,64 +321,129 @@ func _reset_button_scales() -> void:
 
 func _setup_panel(panel: Control) -> void:
 	panel.pivot_offset = panel.size / 2.0
-	panel.resized.connect(func() -> void: panel.pivot_offset = panel.size / 2.0)
+	panel.resized.connect(func() -> void:
+		panel.pivot_offset = panel.size / 2.0
+	)
+
+
+func _animate_menu_visibility(show_menu: bool) -> void:
+	# Não interromper a flutuação da logo: apenas esconde seu contêiner.
+	if menu_visibility_tween and menu_visibility_tween.is_running():
+		menu_visibility_tween.kill()
+
+	if show_menu:
+		logo_container.show()
+		menu_container.show()
+
+	var target_alpha: float = 1.0 if show_menu else 0.0
+	menu_visibility_tween = create_tween().set_parallel(true)
+	menu_visibility_tween.tween_property(
+		logo_container, "modulate:a", target_alpha, MENU_FADE_DURATION
+	)
+	menu_visibility_tween.tween_property(
+		menu_container, "modulate:a", target_alpha, MENU_FADE_DURATION
+	)
+
+	# O callback só roda no fim do fade, nunca antes dele.
+	if not show_menu:
+		menu_visibility_tween.chain().tween_callback(func() -> void:
+			logo_container.hide()
+			menu_container.hide()
+		)
+
 
 func _open_panel(panel: Control) -> void:
-	if is_loading or is_closing_panel or active_panel == panel:
+	if is_loading or is_closing_panel or active_panel != null:
 		return
+
 	if panel_tween and panel_tween.is_running():
 		panel_tween.kill()
-	if active_panel != null:
-		active_panel.hide()
-		active_panel.scale = Vector2.ONE
+
 	active_panel = panel
-	panel.show()
-	panel.modulate.a = 0.0
-	panel.scale = Vector2(0.9, 0.9)
-	panel.pivot_offset = panel.size / 2.0
 	_set_menu_buttons_enabled(false)
 	_reset_button_scales()
+	_animate_menu_visibility(false)
+
+	# Usar a posição do painel em repouso (antes de qualquer Tween).
+	var base_position: Vector2 = panel_base_positions[panel]
+	panel.position = base_position + Vector2(0.0, PANEL_SLIDE_DISTANCE)
+	panel.pivot_offset = panel.size / 2.0
+	panel.scale = Vector2.ONE
+	panel.modulate.a = 0.0
+	panel.show()
+
 	panel_tween = create_tween().set_parallel(true)
 	panel_tween.tween_property(
 		panel, "modulate:a", 1.0, PANEL_ANIMATION_DURATION
 	)
 	panel_tween.tween_property(
-		panel, "scale", Vector2.ONE, PANEL_ANIMATION_DURATION
-	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		panel, "position", base_position, PANEL_ANIMATION_DURATION
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 
 func _close_panel() -> void:
 	if active_panel == null or is_closing_panel:
 		return
+
 	is_closing_panel = true
 	if panel_tween and panel_tween.is_running():
 		panel_tween.kill()
+
 	var closing_panel: Control = active_panel
 	active_panel = null
+	var base_position: Vector2 = panel_base_positions[closing_panel]
+
 	panel_tween = create_tween().set_parallel(true)
 	panel_tween.tween_property(
 		closing_panel, "modulate:a", 0.0, PANEL_ANIMATION_DURATION
 	)
 	panel_tween.tween_property(
-		closing_panel, "scale", Vector2(0.9, 0.9),
+		closing_panel, "position",
+		base_position + Vector2(0.0, PANEL_SLIDE_DISTANCE),
 		PANEL_ANIMATION_DURATION
 	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
 	panel_tween.chain().tween_callback(func() -> void:
 		closing_panel.hide()
-		closing_panel.scale = Vector2.ONE
+		closing_panel.position = base_position
+		closing_panel.modulate.a = 0.0
 		is_closing_panel = false
 		_set_menu_buttons_enabled(true)
+		_animate_menu_visibility(true)
 	)
+
 
 func _set_menu_buttons_enabled(enabled: bool) -> void:
 	start_button.disabled = not enabled
 	settings_button.disabled = not enabled
 	credits_button.disabled = not enabled
 
+# Créditos: SEM Tween, sem alterações de posição ou escala.
+# Apenas alternar visibilidade, preservando o layout do PanelContainer.
 func _on_credits_pressed() -> void:
-	_open_panel(credits_panel)
+	if is_loading or is_closing_panel or active_panel != null:
+		return
+	if menu_visibility_tween and menu_visibility_tween.is_running():
+		menu_visibility_tween.kill()
+	active_panel = credits_panel
+	_set_menu_buttons_enabled(false)
+	_reset_button_scales()
+	logo_container.hide()
+	menu_container.hide()
+	credits_panel.scale = Vector2.ONE
+	credits_panel.modulate = Color.WHITE
+	credits_panel.show()
 
 func _on_credits_back_pressed() -> void:
-	_close_panel()
+	if active_panel != credits_panel:
+		return
+	credits_panel.hide()
+	active_panel = null
+	logo_container.modulate.a = 1.0
+	menu_container.modulate.a = 1.0
+	logo_container.show()
+	menu_container.show()
+	_set_menu_buttons_enabled(true)
 
 func _on_settings_pressed() -> void:
 	_open_panel(settings_panel)
@@ -575,23 +645,8 @@ func _stop_loading_tips() -> void:
 	loading_tip.modulate.a = 1.0
 
 # =========================================================
-# IDIOMA, ÁUDIO E PREFERÊNCIAS
+# ÁUDIO E PREFERÊNCIAS (SEM SELEÇÃO DE IDIOMA)
 # =========================================================
-
-func _setup_languages() -> void:
-	language_selector.clear()
-	language_selector.add_item("Português (Brasil)", 0)
-	language_selector.add_item("English", 1)
-
-func _on_language_selected(index: int) -> void:
-	match index:
-		0:
-			TranslationServer.set_locale(LOCALE_PT)
-		1:
-			TranslationServer.set_locale(LOCALE_EN)
-		_:
-			return
-	_save_settings()
 
 func _on_music_changed(value: float) -> void:
 	_set_bus_volume("Music", value)
@@ -614,7 +669,6 @@ func _save_settings() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "music_volume", music_slider.value)
 	config.set_value("audio", "sfx_volume", sfx_slider.value)
-	config.set_value("general", "language", TranslationServer.get_locale())
 	var error: Error = config.save(SETTINGS_SAVE_PATH)
 	if error != OK:
 		push_warning("Erro ao salvar configurações: %s" % error)
@@ -624,20 +678,12 @@ func _load_settings() -> void:
 	var error: Error = config.load(SETTINGS_SAVE_PATH)
 	var music_volume: float = DEFAULT_MUSIC_VOLUME
 	var sfx_volume: float = DEFAULT_SFX_VOLUME
-	var language: String = LOCALE_PT
 	if error == OK:
 		music_volume = float(config.get_value("audio", "music_volume", DEFAULT_MUSIC_VOLUME))
 		sfx_volume = float(config.get_value("audio", "sfx_volume", DEFAULT_SFX_VOLUME))
-		language = str(config.get_value("general", "language", LOCALE_PT))
 	elif error != ERR_FILE_NOT_FOUND:
 		push_warning("Não foi possível ler as configurações salvas.")
 	music_slider.set_value_no_signal(clampf(music_volume, 0.0, 100.0))
 	sfx_slider.set_value_no_signal(clampf(sfx_volume, 0.0, 100.0))
 	_set_bus_volume("Music", music_slider.value)
 	_set_bus_volume("SFX", sfx_slider.value)
-	if language == LOCALE_EN:
-		language_selector.select(1)
-		TranslationServer.set_locale(LOCALE_EN)
-	else:
-		language_selector.select(0)
-		TranslationServer.set_locale(LOCALE_PT)

@@ -115,6 +115,78 @@ corner_radius_bottom_left = 10
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bqqt6"]
 bg_color = Color(0.19607843, 0.53333336, 0.2784314, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbmy8"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.32156864, 0.22745098, 0.13333334, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1882353, 0.12941177, 0.07450981, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jk1qb"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.15686275, 0.41960785, 0.22352941, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5dd4i"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.21176471, 0.5411765, 0.28627452, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_csfyv"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.15686275, 0.41960785, 0.22352941, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.81960785, 0.627451, 0.32156864, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clw7o"]
+bg_color = Color(0.09803922, 0.3019608, 0.16862746, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.75686276, 0.54509807, 0.2627451, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f6dq2"]
+bg_color = Color(0.21176471, 0.5411765, 0.28627452, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.83137256, 0.46666667, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_du5x8"]
 bg_color = Color(0.32156864, 0.22745098, 0.13333334, 1)
 border_width_left = 3
@@ -258,8 +330,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_kjgiv")
 text = "CRÉDITOS"
 
 [node name="CreditsPanel" type="PanelContainer" parent="." unique_id=612299159]
-visible = false
-custom_minimum_size = Vector2(540, 420)
+custom_minimum_size = Vector2(540, 620)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -276,7 +347,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_l6cm7")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CreditsPanel" unique_id=61454046]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="CreditsTitle" type="Label" parent="CreditsPanel/VBoxContainer" unique_id=999700224]
 layout_mode = 2
@@ -383,8 +454,11 @@ text = "MÚSICA"
 horizontal_alignment = 1
 
 [node name="MusicSlider" type="HSlider" parent="SettingsPanel/MusicContainer" unique_id=251246549]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 35)
 layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_tbmy8")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_jk1qb")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_5dd4i")
 value = 70.0
 
 [node name="SfxContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=1169060805]
@@ -403,42 +477,31 @@ text = "EFEITOS SONOROS"
 horizontal_alignment = 1
 
 [node name="SfxSlider" type="HSlider" parent="SettingsPanel/SfxContainer" unique_id=630278815]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 35)
 layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_tbmy8")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_jk1qb")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_5dd4i")
 value = 85.0
 
-[node name="LanguageContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=1089202993]
+[node name="BackContainer" type="CenterContainer" parent="SettingsPanel" unique_id=30457281]
 layout_mode = 1
-offset_left = 90.0
-offset_top = 350.0
-offset_right = 408.0
-offset_bottom = 422.0
-theme_override_constants/separation = 8
+offset_left = 74.0
+offset_top = 345.0
+offset_right = 424.0
+offset_bottom = 425.0
 
-[node name="LanguageLabel" type="Label" parent="SettingsPanel/LanguageContainer" unique_id=1196897703]
+[node name="SettingsBackButton" type="Button" parent="SettingsPanel/BackContainer" unique_id=1516504831]
+custom_minimum_size = Vector2(350, 80)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
-theme_override_font_sizes/font_size = 19
-text = "IDIOMA"
-horizontal_alignment = 1
-
-[node name="LanguageSelector" type="OptionButton" parent="SettingsPanel/LanguageContainer" unique_id=524137365]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-selected = 0
-item_count = 2
-popup/item_0/text = "Português (Brasil)"
-popup/item_0/id = 0
-popup/item_1/text = "English"
-popup/item_1/id = 1
-
-[node name="SettingsBackButton" type="Button" parent="SettingsPanel" unique_id=1516504831]
-layout_mode = 0
-offset_top = -60.0
-offset_right = 55.0
-offset_bottom = -5.0
-theme_override_font_sizes/font_size = 30
-text = "←"
+theme_override_colors/font_color = Color(1, 0.94509804, 0.8117647, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8117647, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_csfyv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_clw7o")
+theme_override_styles/hover = SubResource("StyleBoxFlat_f6dq2")
+text = "← VOLTAR"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1366181587]
 
