@@ -194,6 +194,17 @@ var inventory_slot_buttons: Array[Button] = []
 
 var completed_orders: int = 0
 
+# =========================================================
+# PROGRESSÃO DOS ESTÁGIOS
+# =========================================================
+
+# Estágio atual da experiência.
+# Nunca diminui durante a partida.
+var current_stage: int = 1
+
+# Evita repetir os avisos de desbloqueio.
+var last_stage_announced: int = 1
+
 var score: int = 0
 
 var time_remaining: float = 0.0
@@ -243,7 +254,13 @@ func _ready() -> void:
 			0,
 			maxi(target_orders - 1, 0)
 		)
-		
+		# Inicializa o estágio conforme o progresso.
+		# Também funciona no modo de debug.
+	current_stage = get_stage_for_progress(
+		completed_orders
+)
+
+	last_stage_announced = current_stage
 	painel_feedback.hide()
 
 
@@ -508,12 +525,27 @@ func update_mission_timer(
 		)
 
 
+
 func update_current_order_timer(delta: float) -> void:
-	for candidate in customer_order_times.keys():
-		if not is_instance_valid(candidate) or candidate.completed:
-			customer_order_times.erase(candidate)
+	for customer in customer_order_times.keys():
+
+		# Remove clientes que não existem mais.
+		if not is_instance_valid(customer):
+			customer_order_times.erase(customer)
 			continue
-		customer_order_times[candidate] = float(customer_order_times[candidate]) + delta
+
+		# A entrega foi confirmada.
+		# Congela o tempo, mas mantém o registro
+		# até o cálculo definitivo da pontuação.
+		if customer.completed:
+			continue
+
+		# Atualiza individualmente o tempo
+		# de cada cliente em atendimento.
+		customer_order_times[customer] = (
+		float(customer_order_times[customer]) + delta
+)
+
 	update_order_points_display()
 
 
@@ -563,19 +595,25 @@ func get_safe_order_max_points() -> int:
 # CLIENTES
 # =========================================================
 
+
 func _on_customer_reached_service(
 	customer: Customer
 ) -> void:
 	if game_finished:
 		return
 
-	# Segurança: cada novo pedido começa
-	# sem seleção antiga.
-	player.clear_inventory_selection()
+	if not is_instance_valid(customer):
+		return
+
+	# A chegada de um novo cliente não deve
+	# interferir na seleção atual da mochila.
+	#
+	# Cada cliente recebe seu próprio pedido,
+	# independentemente dos outros atendimentos.
 
 	generate_new_order(
 		customer
-	)
+)
 
 
 func _on_customer_left(
@@ -645,18 +683,50 @@ func generate_new_order(
 	update_order_display(customer)
 
 
+# =========================================================
+# CONTROLE DOS ESTÁGIOS
+# =========================================================
+
+func get_stage_for_progress(
+	progress: int
+) -> int:
+
+	if progress >= 18:
+		return 4
+
+	if progress >= 10:
+		return 3
+
+	if progress >= 4:
+		return 2
+
+	return 1
+
+
+func update_stage_progression() -> void:
+
+	var unlocked_stage: int = \
+		get_stage_for_progress(completed_orders)
+
+	# Permite avançar, mas nunca regredir.
+	current_stage = maxi(
+		current_stage,
+		unlocked_stage
+	)
+
+
 func generate_order_for_current_stage() -> Array[String]:
 	var new_order: Array[String] = []
 
 	# Estágio 1: 4 pedidos (0–3), dois carboidratos.
-	if completed_orders < 4:
+	if current_stage == 1:
 		return get_random_foods_from_group(
 			CARBOIDRATOS,
 			2
 		)
 
 	# Estágio 2: 6 pedidos (4–9), carboidrato + proteína.
-	if completed_orders < 10:
+	if current_stage == 2:
 		new_order.append(
 			get_random_food_from_group(
 				CARBOIDRATOS
@@ -757,12 +827,20 @@ func are_orders_equivalent(
 # =========================================================
 
 func on_order_completed(customer: Customer) -> void:
-	if game_finished or not is_instance_valid(customer):
+	if game_finished:
 		return
-	if customer.last_delivery_had_spoiled_food:
-		handle_spoiled_delivery(customer)
+
+	if not is_instance_valid(customer):
+		return
+
+	if (
+		customer.last_delivery_had_spoiled_food
+		or customer.last_delivery_had_wrong_items
+	):
+		handle_incorrect_delivery(customer)
 	else:
 		handle_correct_delivery(customer)
+
 	update_order_display(null)
 	update_order_points_display()
 
@@ -771,6 +849,10 @@ func handle_correct_delivery(customer: Customer) -> void:
 	var earned_points: int = calculate_current_order_points(customer)
 	finish_order_timer(customer, earned_points)
 	completed_orders += 1
+
+# Verifica se um novo estágio foi desbloqueado.
+	update_stage_progression()
+
 	score += earned_points
 	painel_feedback.exibir_resultado(true)
 	show_player_reaction(reaction_happy)
@@ -785,78 +867,135 @@ func handle_correct_delivery(customer: Customer) -> void:
 	show_sauim_progression_message()
 
 
-func handle_spoiled_delivery(customer: Customer) -> void:
+
+func handle_incorrect_delivery(
+	customer: Customer
+) -> void:
+	# Finaliza o tempo do pedido sem recompensa.
 	finish_order_timer(customer, 0)
-	completed_orders = maxi(completed_orders - 1, 0)
+
+	# Penalidade de um ponto de progresso.
+	# O contador nunca fica negativo.
+	completed_orders = maxi(
+		completed_orders - 1,
+		0
+	)
+
+	# Feedback visual.
 	painel_feedback.exibir_resultado(false)
+
 	show_player_reaction(reaction_confused)
 	animate_reaction_error()
+
+	# Atualiza os sistemas da missão.
 	update_unfit_foods_progression()
 	update_customer_capacity()
 	update_progress_display()
 	update_score_display()
-	var spoiled_names: Array[String] = customer.get_last_spoiled_food_names()
-	var warning_text: String = "O alimento entregue estava deteriorado ou contaminado."
-	if not spoiled_names.is_empty():
-		warning_text = ", ".join(spoiled_names) + " não estava próprio para consumo. Você perdeu 1 pedido concluído."
-	if is_instance_valid(sauim):
-		sauim.show_tip(warning_text, 6.0, &"alert")
 
+	# =============================================
+	# FEEDBACK EDUCATIVO
+	# =============================================
+
+	var warning_text: String = (
+        "Pedido incorreto! Confira os alimentos "
+		+ "solicitados antes de entregar."
+	)
+
+	if customer.last_delivery_had_spoiled_food:
+		var spoiled_names: Array[String] = \
+			customer.get_last_spoiled_food_names()
+
+		if not spoiled_names.is_empty():
+			warning_text = (
+				", ".join(spoiled_names)
+				+ " não estava próprio para consumo!"
+			)
+		else:
+			warning_text = (
+                "Um dos alimentos estava impróprio "
+				+ "para consumo!"
+			)
+
+	warning_text += (
+        " Você perdeu 1 ponto de progresso "
+		+ "(mínimo zero)."
+	)
+
+	if is_instance_valid(sauim):
+		sauim.show_tip(
+			warning_text,
+			6.0,
+			&"alert"
+		)
 
 
 # =========================================================
 # SAUIM
 # =========================================================
 
+
 func show_sauim_progression_message() -> void:
-	if not is_instance_valid(
-		sauim
-	):
+
+	if not is_instance_valid(sauim):
 		return
 
-	match completed_orders:
-		4:
-			sauim.show_tip(
-				"Muito bem! Agora os pedidos combinarão "
-				+ "carboidratos e proteínas.",
-				6.0,
-				&"happy"
-			)
+	# =============================================
+	# NOVO ESTÁGIO DESBLOQUEADO
+	# =============================================
 
-		10:
-			sauim.show_tip(
-				"Excelente! Agora os pedidos terão "
-				+ "carboidratos, proteínas e alimentos "
-				+ "ricos em vitaminas e minerais.",
-				7.0,
-				&"happy"
-			)
+	if current_stage > last_stage_announced:
 
-		18:
-			sauim.show_tip(
-				"Atenção! Alguns alimentos podem estar "
-				+ "deteriorados ou contaminados. Observe "
-				+ "muito bem antes de escolher!",
-				7.0,
-				&"alert"
-			)
+		last_stage_announced = current_stage
 
-		_:
-			var messages: Array[String] = [
-				"Muito bem, Guardião!",
-				"Ótimo trabalho!",
-				"Continue assim!",
-				"Pedido entregue com sucesso!",
-				"A comunidade agradece sua ajuda!"
-			]
+		match current_stage:
 
-			sauim.show_tip(
-				str(
-					messages.pick_random()
-				),
-				2.5,
-				&"happy"
-			)
+			2:
+				sauim.show_tip(
+                    "Muito bem! Agora os pedidos "
+					+ "combinarão carboidratos e proteínas.",
+					6.0,
+					&"happy"
+				)
+
+			3:
+				sauim.show_tip(
+                    "Excelente! Agora os pedidos terão "
+					+ "carboidratos, proteínas e alimentos "
+					+ "ricos em vitaminas e minerais.",
+					7.0,
+					&"happy"
+				)
+
+			4:
+				sauim.show_tip(
+                    "Atenção! Alguns alimentos podem "
+					+ "estar deteriorados ou contaminados. "
+					+ "Observe bem antes de escolher!",
+					7.0,
+					&"alert"
+				)
+
+		return
+
+	# =============================================
+	# FEEDBACK NORMAL
+	# =============================================
+
+	var messages: Array[String] = [
+		"Muito bem, Guardião!",
+		"Ótimo trabalho!",
+		"Continue assim!",
+		"Pedido entregue com sucesso!",
+        "A comunidade agradece sua ajuda!"
+	]
+
+	sauim.show_tip(
+		messages.pick_random(),
+		2.5,
+		&"happy"
+	)
+
 
 
 # =========================================================
@@ -864,8 +1003,9 @@ func show_sauim_progression_message() -> void:
 # =========================================================
 
 func update_unfit_foods_progression() -> void:
-	if completed_orders >= 18:
-		unfit_foods_unlocked = true
+	unfit_foods_unlocked = (
+		current_stage >= 4
+)
 
 	set_stall_unfit_foods_enabled(
 		stall_hortalicas,
@@ -1100,16 +1240,29 @@ func update_order_points_display() -> void:
 		order_points_label.text = "Valor do pedido: --"
 
 
+
 func update_customer_capacity() -> void:
+
 	var capacity: int = 1
+
 	if enable_multiple_customers:
+
 		var maximum: int = 1
-		if completed_orders >= 10:
+
+		if current_stage >= 3:
 			maximum = 3
-		elif completed_orders >= 4:
+
+		elif current_stage >= 2:
 			maximum = 2
-		capacity = randi_range(1, maximum) if randomize_customer_capacity else maximum
-	customer_manager.set_max_active_customers(capacity)
+
+		if randomize_customer_capacity:
+			capacity = randi_range(1, maximum)
+		else:
+			capacity = maximum
+
+	customer_manager.set_max_active_customers(
+		capacity
+	)
 
 
 # =========================================================

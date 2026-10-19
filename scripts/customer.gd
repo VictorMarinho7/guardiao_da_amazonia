@@ -89,6 +89,8 @@ var socialize_timer: float = 0.0
 # Resultado da última entrega.
 var last_delivery_had_spoiled_food: bool = false
 
+var last_delivery_had_wrong_items: bool = false
+
 var last_spoiled_foods: Array[FoodData] = []
 
 # -- NOVAS VARIÁVEIS PARA CONVERSA EM DUPLA --
@@ -241,6 +243,7 @@ func start_customer_route(
 	
 	completed = false
 	last_delivery_had_spoiled_food = false
+	last_delivery_had_wrong_items = false
 	last_spoiled_foods.clear()
 	requested_items.clear()
 	
@@ -355,6 +358,8 @@ func set_order(
 	completed = false
 
 	last_delivery_had_spoiled_food = false
+	
+	last_delivery_had_wrong_items = false
 
 	last_spoiled_foods.clear()
 
@@ -382,101 +387,65 @@ func update_order_label() -> void:
 # ENTREGA
 # =========================================================
 
-func interact(
-	player: Player
-) -> void:
+
+func interact(player: Player) -> void:
 	if current_state != State.WAITING_FOR_ORDER:
 		return
 
 	if completed:
-		show_message(
-			"Pedido já entregue!"
-		)
-
+		show_message("Pedido já entregue!")
 		return
 
 	if requested_items.is_empty():
-		show_message(
-			"Ainda não tenho um pedido."
-		)
-
+		show_message("Ainda não tenho um pedido.")
 		return
 
 	if player == null:
 		return
 
+	# =============================================
+	# VERIFICAR ALIMENTOS SELECIONADOS
+	# =============================================
+
 	var selected_items: Array[FoodData] = \
 		player.get_selected_inventory_items()
 
-	# -----------------------------------------------------
-	# NENHUM ITEM SELECIONADO
-	# -----------------------------------------------------
-
 	if selected_items.is_empty():
 		show_message(
-			"Selecione os alimentos do pedido "
-			+ "na mochila primeiro."
+            "Selecione os alimentos na mochila primeiro."
 		)
-
 		return
 
-
-	# -----------------------------------------------------
-	# QUANTIDADE ERRADA
-	# -----------------------------------------------------
-
-	if (
-		selected_items.size()
-		!= requested_items.size()
-	):
+	# Pedido incompleto: não penaliza.
+	if selected_items.size() != requested_items.size():
 		show_message(
-			"Selecione exatamente "
-			+ str(
-				requested_items.size()
-			)
-			+ " alimento(s)."
+			"Selecione exatamente %d alimento(s)." %
+			requested_items.size()
 		)
-
 		return
 
-
-	# -----------------------------------------------------
-	# CONFERE OS NOMES
-	# -----------------------------------------------------
+	# =============================================
+	# VALIDAR OS ALIMENTOS
+	# =============================================
 
 	var missing_items: Array[String] = \
 		get_missing_items_from_selection(
 			selected_items
 		)
 
-	if not missing_items.is_empty():
-		show_message(
-			"Revise a seleção. Falta: "
-			+ ", ".join(
-				missing_items
-			)
-		)
-
-		return
-
-
-	# -----------------------------------------------------
-	# ENTREGA EXATAMENTE OS FOODDATA SELECIONADOS
-	# -----------------------------------------------------
+	last_delivery_had_wrong_items = \
+		not missing_items.is_empty()
 
 	var delivered_items: Array[FoodData] = []
+	delivered_items.append_array(selected_items)
 
-	delivered_items.append_array(
-		selected_items
-	)
+	check_spoiled_foods(delivered_items)
 
-	check_spoiled_foods(
-		delivered_items
-	)
+	# =============================================
+	# CONFIRMAR ENTREGA
+	# =============================================
 
-	player.remove_food_items(
-		delivered_items
-	)
+	player.remove_food_items(delivered_items)
 
 	completed = true
 
@@ -485,31 +454,34 @@ func interact(
 		true
 	)
 
+	# =============================================
+	# RESULTADO DO ATENDIMENTO
+	# =============================================
 
-	# -----------------------------------------------------
-	# RESULTADO
-	# -----------------------------------------------------
+	if (
+		last_delivery_had_wrong_items
+		or last_delivery_had_spoiled_food
+	):
+		order_label.text = "Pedido incorreto!"
 
-	if last_delivery_had_spoiled_food:
-		order_label.text = \
-			"Alimento impróprio!"
-
-		show_message(
-			"Este alimento não estava "
-			+ "próprio para consumo!"
-		)
+		if last_delivery_had_spoiled_food:
+			show_message(
+                "Um alimento estava impróprio para consumo!"
+			)
+		else:
+			show_message(
+                "Os alimentos não correspondem ao pedido!"
+			)
 
 		await failed_delivery_and_leave()
 
 	else:
-		order_label.text = \
-			"Pedido entregue!"
+		order_label.text = "Pedido entregue!"
 
-		show_message(
-			"Muito obrigado!"
-		)
+		show_message("Muito obrigado!")
 
 		await thank_and_leave()
+
 
 
 # =========================================================

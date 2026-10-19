@@ -67,8 +67,9 @@ script = ExtResource("1_jyhfs")
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
-debug_start_completed_orders = 4
+debug_start_completed_orders = 10
 enable_multiple_customers = true
+randomize_customer_capacity = false
 
 [node name="Background" type="Sprite2D" parent="." unique_id=987169336]
 position = Vector2(1288, 725)
