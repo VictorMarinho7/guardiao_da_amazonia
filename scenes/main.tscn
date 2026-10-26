@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" uid="uid://dwgq3nbprv052" path="res://assets/ui/bola_analogico_interagida.png" id="20_fv21b"]
 [ext_resource type="PackedScene" uid="uid://clfkthscx8jfw" path="res://scenes/flor_2.tscn" id="20_gqmmt"]
 [ext_resource type="Texture2D" uid="uid://xeh1yevpvie6" path="res://assets/ui/botao_interacao_interagido.png" id="21_yq6so"]
+[ext_resource type="FontFile" uid="uid://bmurncvl25m2s" path="res://fonts/PixelifySans-VariableFont_wght.ttf" id="25_5q0nq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6jpmr"]
 size = Vector2(1280, 3)
@@ -61,11 +62,21 @@ texture = ExtResource("20_fv21b")
 [sub_resource type="CircleShape2D" id="CircleShape2D_6jpmr"]
 radius = 60.69
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_106rf"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.09803922, 0.23137255, 0.1882353, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.8352941, 0.69411767, 0.42352942, 1)
+
 [node name="Main" type="Node2D" unique_id=1585817983]
 position = Vector2(-652, -324)
 script = ExtResource("1_jyhfs")
-mission_time = 1080.0
-low_time_warning = 60.0
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
@@ -417,28 +428,70 @@ offset_right = 141.0
 offset_bottom = 23.0
 text = "Valor do pedido: --"
 
+[node name="ResultBackdrop" type="ColorRect" parent="HUD/HUDRoot" unique_id=1012591775]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62352943)
+
 [node name="ResultPanel" type="PanelContainer" parent="HUD/HUDRoot" unique_id=130765107]
-layout_mode = 0
-offset_left = 390.0
-offset_top = 200.0
-offset_right = 890.0
-offset_bottom = 500.0
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -220.0
+offset_right = 300.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_106rf")
 
 [node name="ResultContent" type="VBoxContainer" parent="HUD/HUDRoot/ResultPanel" unique_id=2028995492]
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ResultTitle" type="Label" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=1516597484]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ResultLabel" type="Label" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=1076895415]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 25
 text = "Resultado"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="ResultMessage" type="Label" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=595993358]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="RestartButton" type="Button" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=759813473]
 custom_minimum_size = Vector2(300, 70)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 25
 text = "Jogar novamente"
+
+[node name="MenuButton" type="Button" parent="HUD/HUDRoot/ResultPanel/ResultContent" unique_id=532711048]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 25
+text = "Voltar ao menu"
 
 [node name="StallMenu" parent="." unique_id=1987879512 groups=["stall_menu"] instance=ExtResource("7_o6xl0")]
 

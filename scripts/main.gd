@@ -32,9 +32,9 @@ var food_catalog: Array[FoodData] = []
 
 @export var target_orders: int = 26
 
-@export var mission_time: float = 300.0
+@export var mission_time: float = 1080.0
 
-@export var low_time_warning: float = 30.0
+@export var low_time_warning: float = 60.0
 
 
 # =========================================================
@@ -178,14 +178,27 @@ var inventory_slot_buttons: Array[Button] = []
 # RESULTADO
 # =========================================================
 
+
+@onready var result_backdrop: ColorRect = \
+	$HUD/HUDRoot/ResultBackdrop
+
 @onready var result_panel: PanelContainer = \
 	$HUD/HUDRoot/ResultPanel
+
+@onready var result_title: Label = \
+	$HUD/HUDRoot/ResultPanel/ResultContent/ResultTitle
 
 @onready var result_label: Label = \
 	$HUD/HUDRoot/ResultPanel/ResultContent/ResultLabel
 
+@onready var result_message: Label = \
+	$HUD/HUDRoot/ResultPanel/ResultContent/ResultMessage
+
 @onready var restart_button: Button = \
 	$HUD/HUDRoot/ResultPanel/ResultContent/RestartButton
+
+@onready var menu_button: Button = \
+	$HUD/HUDRoot/ResultPanel/ResultContent/MenuButton
 
 
 # =========================================================
@@ -254,37 +267,32 @@ func _ready() -> void:
 			0,
 			maxi(target_orders - 1, 0)
 		)
-		# Inicializa o estágio conforme o progresso.
-		# Também funciona no modo de debug.
-	current_stage = get_stage_for_progress(
-		completed_orders
-)
 
+	# O estágio evolui independentemente de penalidades futuras.
+	current_stage = get_stage_for_progress(completed_orders)
 	last_stage_announced = current_stage
+
 	painel_feedback.hide()
 
-
-	if is_instance_valid(player_reaction):
-		if reaction_normal != null:
-			player_reaction.texture = reaction_normal
+	if is_instance_valid(player_reaction) and reaction_normal != null:
+		player_reaction.texture = reaction_normal
 
 	time_remaining = mission_time
 
-	result_panel.visible = false
-	
+	# O painel só aparece ao terminar a missão.
+	result_panel.hide()
+	result_backdrop.hide()
+	result_backdrop.color = Color(0.0, 0.0, 0.0, 0.70)
+	result_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+
 	mission_progress.min_value = 0
 	mission_progress.max_value = target_orders
 	mission_progress.value = completed_orders
-
-	mission_order_text.text = \
-	"Pedido: Aguardando cliente..."
-
-	mission_progress_text.text = (
-	"Pedidos: "
-	+ str(completed_orders)
-	+ "/"
-	+ str(target_orders)
-)
+	mission_order_text.text = "Pedido: Aguardando cliente..."
+	mission_progress_text.text = "Pedidos: %d/%d" % [
+		completed_orders,
+		target_orders
+	]
 
 	setup_inventory_slots()
 
@@ -292,48 +300,26 @@ func _ready() -> void:
 	build_food_catalog()
 	validate_food_groups()
 
-	player.inventory_changed.connect(
-		update_inventory_display
-	)
+	player.inventory_changed.connect(update_inventory_display)
+	player.inventory_selection_changed.connect(_on_inventory_selection_changed)
 
-	player.inventory_selection_changed.connect(
-		_on_inventory_selection_changed
-	)
+	customer_manager.customer_reached_service.connect(_on_customer_reached_service)
+	customer_manager.customer_order_completed.connect(on_order_completed)
+	customer_manager.customer_left.connect(_on_customer_left)
 
-	customer_manager.customer_reached_service.connect(
-		_on_customer_reached_service
-	)
+	# Botões da tela final.
+	restart_button.pressed.connect(restart_mission)
+	menu_button.pressed.connect(return_to_main_menu)
 
-	customer_manager.customer_order_completed.connect(
-		on_order_completed
-	)
-
-	customer_manager.customer_left.connect(
-		_on_customer_left
-	)
-
-	restart_button.pressed.connect(
-		restart_mission
-	)
-
-	update_inventory_display(
-		player.get_inventory_copy()
-	)
-
+	update_inventory_display(player.get_inventory_copy())
 	update_progress_display()
-
 	update_score_display()
-
 	update_timer_display()
-
 	update_order_points_display()
-
 	update_unfit_foods_progression()
 	update_customer_capacity()
 
-	call_deferred(
-		"_show_sauim_intro"
-	)
+	call_deferred("_show_sauim_intro")
 
 
 # =========================================================
@@ -529,23 +515,19 @@ func update_mission_timer(
 
 func update_current_order_timer(delta: float) -> void:
 	for customer in customer_order_times.keys():
-
-		# Remove clientes que não existem mais.
+		# Limpa referências inválidas sem apagar a entrega em andamento.
 		if not is_instance_valid(customer):
 			customer_order_times.erase(customer)
 			continue
 
-		# A entrega foi confirmada.
-		# Congela o tempo, mas mantém o registro
-		# até o cálculo definitivo da pontuação.
+		# Ao entregar, o cronômetro individual é congelado.
+		# Seu registro só é removido após computar os pontos.
 		if customer.completed:
 			continue
 
-		# Atualiza individualmente o tempo
-		# de cada cliente em atendimento.
 		customer_order_times[customer] = (
-		float(customer_order_times[customer]) + delta
-)
+			float(customer_order_times[customer]) + delta
+		)
 
 	update_order_points_display()
 
@@ -851,7 +833,7 @@ func handle_correct_delivery(customer: Customer) -> void:
 	finish_order_timer(customer, earned_points)
 	completed_orders += 1
 
-# Verifica se um novo estágio foi desbloqueado.
+	# Verifica se um novo estágio foi desbloqueado.
 	update_stage_progression()
 
 	score += earned_points
@@ -1004,9 +986,7 @@ func show_sauim_progression_message() -> void:
 # =========================================================
 
 func update_unfit_foods_progression() -> void:
-	unfit_foods_unlocked = (
-		current_stage >= 4
-)
+	unfit_foods_unlocked = (current_stage >= 4)
 
 	set_stall_unfit_foods_enabled(
 		stall_hortalicas,
@@ -1381,58 +1361,66 @@ func animate_reaction_error() -> void:
 # FINAL
 # =========================================================
 
-func finish_mission(
-	victory: bool
-) -> void:
+func finish_mission(victory: bool) -> void:
 	if game_finished:
 		return
 
 	game_finished = true
-
 	order_active = false
 	customer_order_times.clear()
 
+	# Impede que o jogador interaja após o resultado.
 	player.clear_inventory_selection()
-
-	player.set_controls_enabled(
-		false
-	)
-
+	player.set_controls_enabled(false)
 	disable_inventory_slots()
-
 	customer_manager.stop_spawning()
 
 	if stall_menu.is_open:
-		stall_menu.close_menu(
-			false
-		)
+		stall_menu.close_menu(false)
 
-	result_panel.visible = true
+	painel_feedback.hide()
+
+	# Calcula o tempo efetivamente usado nesta partida.
+	var used_time: float = maxf(mission_time - time_remaining, 0.0)
+
+	result_label.text = (
+		"Pedidos: %d/%d\n"
+		+ "Pontuação: %d\n"
+		+ "Tempo utilizado: %s"
+	) % [
+		completed_orders,
+		target_orders,
+		score,
+		format_time(used_time)
+	]
 
 	if victory:
-		result_label.text = (
-			"MISSÃO CONCLUÍDA!\n\n"
-			+ "Pedidos: "
-			+ str(completed_orders)
-			+ "/"
-			+ str(target_orders)
-			+ "\nPontuação: "
-			+ str(score)
-			+ "\nTempo restante: "
-			+ format_time(
-				time_remaining
-			)
+		result_title.text = "MISSÃO CONCLUÍDA!"
+		result_title.add_theme_color_override(
+			"font_color",
+			Color("#F5D27B")
+		)
+
+		result_label.text += "\nTempo restante: " + format_time(time_remaining)
+		result_message.text = (
+			"Parabéns, Guardião! Você ajudou a comunidade "
+			+ "a fazer escolhas alimentares mais conscientes!"
 		)
 	else:
-		result_label.text = (
-			"TEMPO ESGOTADO\n\n"
-			+ "Pedidos: "
-			+ str(completed_orders)
-			+ "/"
-			+ str(target_orders)
-			+ "\nPontuação: "
-			+ str(score)
+		result_title.text = "TEMPO ESGOTADO!"
+		result_title.add_theme_color_override(
+			"font_color",
+			Color("#F0A58B")
 		)
+
+		result_message.text = (
+			"O tempo acabou, mas cada escolha é uma "
+			+ "oportunidade de aprender. Continue tentando, Guardião!"
+		)
+
+	# O fundo deve ficar atrás do painel na árvore de nós.
+	result_backdrop.show()
+	result_panel.show()
 
 
 func disable_inventory_slots() -> void:
@@ -1464,3 +1452,11 @@ func format_time(
 
 func restart_mission() -> void:
 	get_tree().reload_current_scene()
+
+
+# =========================================================
+# VOLTAR AO MENU PRINCIPAL
+# =========================================================
+
+func return_to_main_menu() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
