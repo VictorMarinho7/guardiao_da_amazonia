@@ -145,38 +145,63 @@ func _unhandled_input(
 		try_interact()
 
 
+
+# =========================================================
+# INTERAÇÃO COM O OBJETO MAIS PRÓXIMO
+# =========================================================
+
+func get_closest_interactable() -> Node:
+	var nearby_areas: Array[Area2D] = \
+		interaction_detector.get_overlapping_areas()
+
+	var closest_target: Node = null
+	var closest_distance: float = INF
+
+	for area in nearby_areas:
+		if not is_instance_valid(area):
+			continue
+
+		var target: Node = area.get_parent()
+
+		if not is_instance_valid(target):
+			continue
+
+		if not target.has_method("interact"):
+			continue
+
+		var distance: float = \
+			global_position.distance_squared_to(
+				area.global_position
+			)
+
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_target = target
+
+	return closest_target
+
+
 func update_interaction_hint() -> void:
 	if not controls_enabled:
 		interaction_hint.visible = false
-
 		return
 
-	var nearby_areas: Array[Area2D] = \
-		interaction_detector.get_overlapping_areas()
-
-	interaction_hint.visible = \
-		not nearby_areas.is_empty()
+	interaction_hint.visible = (
+		get_closest_interactable() != null
+	)
 
 
 func try_interact() -> void:
-	var nearby_areas: Array[Area2D] = \
-		interaction_detector.get_overlapping_areas()
-
-	if nearby_areas.is_empty():
+	if not controls_enabled:
 		return
 
-	var interaction_area: Area2D = \
-		nearby_areas[0]
-
 	var target: Node = \
-		interaction_area.get_parent()
+		get_closest_interactable()
 
-	if target.has_method(
-		"interact"
-	):
-		target.interact(
-			self
-		)
+	if target == null:
+		return
+
+	target.interact(self)
 
 
 # =========================================================

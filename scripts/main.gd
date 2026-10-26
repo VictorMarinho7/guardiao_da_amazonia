@@ -476,15 +476,16 @@ func _show_sauim_intro() -> void:
 # PROCESS
 # =========================================================
 
-func _process(
-	delta: float
-) -> void:
+
+func _process(delta: float) -> void:
 	if game_finished:
 		return
 
-	update_mission_timer(
-		delta
-	)
+	update_mission_timer(delta)
+
+	# Impede novas atualizações após o fim do tempo.
+	if game_finished:
+		return
 
 	update_current_order_timer(delta)
 	update_order_display(null)

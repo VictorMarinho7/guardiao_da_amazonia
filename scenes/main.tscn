@@ -64,12 +64,13 @@ radius = 60.69
 [node name="Main" type="Node2D" unique_id=1585817983]
 position = Vector2(-652, -324)
 script = ExtResource("1_jyhfs")
+mission_time = 1080.0
+low_time_warning = 60.0
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
-debug_start_completed_orders = 10
+debug_start_completed_orders = 25
 enable_multiple_customers = true
-randomize_customer_capacity = false
 
 [node name="Background" type="Sprite2D" parent="." unique_id=987169336]
 position = Vector2(1288, 725)
@@ -376,8 +377,8 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 30.0
 offset_top = -210.0
-offset_right = 210.0
-offset_bottom = -30.0
+offset_right = 450.0
+offset_bottom = -60.0
 grow_vertical = 0
 theme_override_styles/normal_joystick = SubResource("StyleBoxTexture_k4pr2")
 theme_override_styles/normal_tip = SubResource("StyleBoxTexture_3nqnr")
@@ -402,7 +403,7 @@ grow_horizontal = 0
 grow_vertical = 0
 
 [node name="InteractButton" type="TouchScreenButton" parent="HUD/HUDRoot/MobileControls/InteractContainer" unique_id=73695143]
-position = Vector2(-203, -187)
+position = Vector2(-340, -220)
 scale = Vector2(1.5, 1.5)
 texture_normal = ExtResource("18_2wyq8")
 texture_pressed = ExtResource("21_yq6so")

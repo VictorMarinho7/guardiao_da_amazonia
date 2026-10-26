@@ -453,6 +453,11 @@ func interact(player: Player) -> void:
 		"disabled",
 		true
 	)
+	
+	# A entrega é contabilizada imediatamente.
+	# A animação do cliente acontece depois.
+	order_completed.emit()
+
 
 	# =============================================
 	# RESULTADO DO ATENDIMENTO
@@ -597,8 +602,6 @@ func thank_and_leave() -> void:
 			1.0
 		).timeout
 
-	order_completed.emit()
-
 	order_label.visible = false
 
 	message_version += 1
@@ -653,8 +656,6 @@ func failed_delivery_and_leave() -> void:
 		await get_tree().create_timer(
 			1.5
 		).timeout
-
-	order_completed.emit()
 
 	order_label.visible = false
 
