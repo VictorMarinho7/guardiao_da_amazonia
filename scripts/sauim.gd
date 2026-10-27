@@ -3,6 +3,17 @@ extends Node2D
 
 
 # =========================================================
+# PRIORIDADE DAS FALAS
+# =========================================================
+
+# Dicas comuns não podem interromper avisos importantes.
+# Mensagens de estágio aguardam o fim de um aviso urgente.
+const PRIORITY_TIP: int = 0
+const PRIORITY_STAGE: int = 1
+const PRIORITY_URGENT: int = 2
+
+
+# =========================================================
 # SEGUIMENTO
 # =========================================================
 
@@ -60,12 +71,20 @@ extends Node2D
 
 var player: CharacterBody2D = null
 
-# 1 = lado direito.
-# -1 = lado esquerdo.
+# 1 = lado direito; -1 = lado esquerdo.
 var side_sign: float = 1.0
 
 var reaction_locked: bool = false
 var message_version: int = 0
+
+# -1 significa que não há mensagem ativa.
+var active_tip_priority: int = -1
+var active_tip_duration: float = 0.0
+var active_tip_reaction: StringName = &"idle"
+
+# Mantém no máximo uma mensagem de etapa pendente.
+# Avisos urgentes nunca são substituídos por dicas simples.
+var pending_stage_message: Dictionary = {}
 
 var float_time: float = 0.0
 var original_sprite_position: Vector2
@@ -127,7 +146,7 @@ func _physics_process(delta: float) -> void:
 
 	update_facing()
 
-# Mantém o balão posicionado acima do Sauim.
+	# Mantém o balão posicionado acima do Sauim.
 	update_tip_bubble_position()
 
 	if reaction_locked:
@@ -137,7 +156,6 @@ func _physics_process(delta: float) -> void:
 		play_animation(&"move")
 	else:
 		play_animation(&"idle")
-
 
 
 # =========================================================
@@ -203,52 +221,90 @@ func play_animation(
 
 
 # =========================================================
-# DICAS E REAÇÕES
+# DICAS E REAÇÕES — COM PRIORIDADES
 # =========================================================
 
 func show_tip(
 	text: String,
 	duration: float = -1.0,
-	reaction: StringName = &"idle"
+	reaction: StringName = &"idle",
+	priority: int = PRIORITY_TIP
 ) -> void:
+	# Uma fala menos importante não substitui outra mais importante.
+	if tip_bubble.visible and priority < active_tip_priority:
+		# Exceção: guardamos a última mudança de estágio para
+		# apresentá-la quando o aviso urgente terminar.
+		if priority == PRIORITY_STAGE:
+			pending_stage_message = {
+				"text": text,
+				"duration": duration,
+				"reaction": reaction
+			}
+		return
+
+	# Se um aviso urgente interromper uma mensagem de estágio,
+	# guardamos essa mensagem para retomá-la depois.
+	if (
+		tip_bubble.visible
+		and active_tip_priority == PRIORITY_STAGE
+		and priority > active_tip_priority
+	):
+		pending_stage_message = {
+			"text": tip_label.text,
+			"duration": active_tip_duration,
+			"reaction": active_tip_reaction
+		}
+
+	# Uma nova mensagem válida cancela o encerramento da anterior.
 	message_version += 1
-
 	var current_version: int = message_version
-	var final_duration: float = duration
 
+	var final_duration: float = duration
 	if final_duration <= 0.0:
 		final_duration = default_tip_duration
 
+	active_tip_priority = priority
+	active_tip_duration = final_duration
+	active_tip_reaction = reaction
 	tip_label.text = text
 	tip_bubble.reset_size()
 	tip_bubble.visible = true
 
-# Atualiza o tamanho após o texto mudar.
+	# Preserva o reajuste dinâmico do balão.
 	tip_bubble.call_deferred("reset_size")
 
 	reaction_locked = true
+	play_animation(reaction, true)
 
-	play_animation(
-		reaction,
-		true
-	)
+	await get_tree().create_timer(final_duration).timeout
 
-	await get_tree().create_timer(
-		final_duration
-	).timeout
-
-	# Uma mensagem nova foi exibida antes desta terminar.
+	# Evita que timers antigos apaguem mensagens recentes.
 	if current_version != message_version:
 		return
 
 	tip_bubble.visible = false
 	reaction_locked = false
-
+	active_tip_priority = -1
 	play_animation(&"idle")
+
+	# Se um novo estágio foi anunciado durante um erro,
+	# exibe essa notícia somente depois do aviso urgente.
+	if not pending_stage_message.is_empty():
+		var stage_message: Dictionary = pending_stage_message.duplicate()
+		pending_stage_message.clear()
+		show_tip(
+			String(stage_message.get("text", "")),
+			float(stage_message.get("duration", default_tip_duration)),
+			StringName(stage_message.get("reaction", &"happy")),
+			PRIORITY_STAGE
+		)
 
 
 func hide_tip() -> void:
+	# Cancela timers antigos e qualquer mensagem pendente.
 	message_version += 1
+	pending_stage_message.clear()
+	active_tip_priority = -1
 
 	tip_bubble.visible = false
 	reaction_locked = false

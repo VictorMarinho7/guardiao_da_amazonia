@@ -489,7 +489,8 @@ func _show_sauim_intro() -> void:
 		+ "Observe o pedido e selecione na mochila "
 		+ "os alimentos que deseja entregar.",
 		6.0,
-		&"idle"
+		&"idle",
+		Sauim.PRIORITY_TIP
 	)
 
 
@@ -539,7 +540,8 @@ func update_mission_timer(
 				)
 				+ " segundos!",
 				4.0,
-				&"alert"
+				&"alert",
+				Sauim.PRIORITY_URGENT
 			)
 
 	if time_remaining <= 0.0:
@@ -949,7 +951,12 @@ func handle_incorrect_delivery(customer: Customer) -> void:
 		)
 
 	if is_instance_valid(sauim):
-		sauim.show_tip(warning_text, 6.0, &"alert")
+		sauim.show_tip(
+			warning_text,
+			6.0,
+			&"alert",
+			Sauim.PRIORITY_URGENT
+		)
 
 
 # =========================================================
@@ -1015,21 +1022,24 @@ func show_sauim_progression_message() -> void:
 					"Novo desafio! Agora os pedidos combinam "
 					+ "carboidratos e proteínas.",
 					5.0,
-					&"happy"
+					&"happy",
+					Sauim.PRIORITY_STAGE
 				)
 			3:
 				sauim.show_tip(
 					"Etapa 3! Agora os pedidos incluem alimentos "
 					+ "ricos em vitaminas e minerais.",
 					5.0,
-					&"happy"
+					&"happy",
+					Sauim.PRIORITY_STAGE
 				)
 			4:
 				sauim.show_tip(
 					"Atenção! Alguns alimentos podem estar "
 					+ "impróprios para consumo.",
 					5.0,
-					&"alert"
+					&"alert",
+					Sauim.PRIORITY_STAGE
 				)
 		return
 
@@ -1056,7 +1066,12 @@ func show_sauim_progression_message() -> void:
 
 	var selected_tip: String = available_tips.pick_random()
 	last_sauim_tip = selected_tip
-	sauim.show_tip(selected_tip, 4.5, &"happy")
+	sauim.show_tip(
+		selected_tip,
+		4.5,
+		&"happy",
+		Sauim.PRIORITY_TIP
+	)
 
 
 # =========================================================
@@ -1147,7 +1162,12 @@ func update_sauim_stall_tips(delta: float) -> void:
 	sauim_stall_tips_shown[tip_key] = true
 	sauim_stall_cooldown_remaining = sauim_stall_tip_cooldown
 	reset_sauim_stall_candidate()
-	sauim.show_tip(tip_text, 4.5, &"idle")
+	sauim.show_tip(
+		tip_text,
+		4.5,
+		&"idle",
+		Sauim.PRIORITY_TIP
+	)
 
 
 # =========================================================
@@ -1589,6 +1609,10 @@ func finish_mission(victory: bool) -> void:
 	game_finished = true
 	mission_won = victory
 	order_active = false
+
+	# A tela de resultado tem prioridade sobre qualquer fala.
+	if is_instance_valid(sauim):
+		sauim.hide_tip()
 	customer_order_times.clear()
 
 	# Impede que o jogador interaja após o resultado.
