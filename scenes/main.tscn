@@ -80,6 +80,7 @@ script = ExtResource("1_jyhfs")
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
+debug_mode = true
 debug_start_completed_orders = 25
 enable_multiple_customers = true
 

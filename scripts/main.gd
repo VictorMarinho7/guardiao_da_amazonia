@@ -223,6 +223,7 @@ var score: int = 0
 var time_remaining: float = 0.0
 
 var game_finished: bool = false
+var mission_won: bool = false
 
 var low_time_warning_shown: bool = false
 
@@ -1366,6 +1367,7 @@ func finish_mission(victory: bool) -> void:
 		return
 
 	game_finished = true
+	mission_won = victory
 	order_active = false
 	customer_order_times.clear()
 
@@ -1395,6 +1397,7 @@ func finish_mission(victory: bool) -> void:
 	]
 
 	if victory:
+		menu_button.text = "Continuar"
 		result_title.text = "MISSÃO CONCLUÍDA!"
 		result_title.add_theme_color_override(
 			"font_color",
@@ -1407,6 +1410,7 @@ func finish_mission(victory: bool) -> void:
 			+ "a fazer escolhas alimentares mais conscientes!"
 		)
 	else:
+		menu_button.text = "Voltar ao menu"
 		result_title.text = "TEMPO ESGOTADO!"
 		result_title.add_theme_color_override(
 			"font_color",
@@ -1459,4 +1463,12 @@ func restart_mission() -> void:
 # =========================================================
 
 func return_to_main_menu() -> void:
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	var destination_path: String = "res://scenes/main_menu.tscn"
+
+	# O epílogo só aparece depois de vencer a missão.
+	if mission_won:
+		destination_path = "res://scenes/epilogue_victory.tscn"
+
+	var error: Error = get_tree().change_scene_to_file(destination_path)
+	if error != OK:
+		push_error("Não foi possível abrir a cena: " + destination_path)

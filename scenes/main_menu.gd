@@ -5,6 +5,7 @@ extends Control
 # =========================================================
 
 const GAME_SCENE_PATH := "res://scenes/main.tscn"
+const PROLOGUE_SCENE_PATH := "res://scenes/story_screen.tscn"
 const SETTINGS_SAVE_PATH := "user://settings.cfg"
 
 const PANEL_ANIMATION_DURATION := 0.30 # Somente Configurações
@@ -83,6 +84,7 @@ const LOADING_TIPS: Array[String] = [
 var active_panel: Control = null
 var is_closing_panel := false
 var is_loading := false
+var is_prologue_open: bool = false
 var panel_tween: Tween
 var menu_visibility_tween: Tween
 var panel_base_positions: Dictionary = {}
@@ -451,11 +453,93 @@ func _on_settings_pressed() -> void:
 func _on_settings_back_pressed() -> void:
 	_close_panel()
 
+
+# =========================================================
+# PRÓLOGO — ABRIR ANTES DO JOGO
+# =========================================================
+
+func _on_start_pressed() -> void:
+	if is_loading or is_prologue_open:
+		return
+
+	if active_panel != null or is_closing_panel:
+		return
+
+	if not ResourceLoader.exists(PROLOGUE_SCENE_PATH):
+		push_error(
+            "Prólogo não encontrado: "
+			+ PROLOGUE_SCENE_PATH
+		)
+		return
+
+	var prologue_scene: PackedScene = \
+		load(PROLOGUE_SCENE_PATH) as PackedScene
+
+	if prologue_scene == null:
+		push_error("Falha ao carregar o prólogo.")
+		return
+
+	var prologue: Control = \
+		prologue_scene.instantiate() as Control
+
+	if prologue == null:
+		push_error(
+            "A raiz do prólogo deve ser Control."
+		)
+		return
+
+	if not prologue.has_signal("prologue_finished"):
+		push_error(
+            "Sinal prologue_finished não encontrado."
+		)
+		prologue.free()
+		return
+
+	# O prólogo avisa ao menu quando terminar.
+	prologue.set("opened_from_menu", true)
+
+	prologue.connect(
+		"prologue_finished",
+		_on_prologue_finished.bind(prologue)
+	)
+
+	is_prologue_open = true
+
+	_set_menu_buttons_enabled(false)
+
+	# Aparece sobre o menu.
+	add_child(prologue)
+
+	prologue.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT
+	)
+
+
+# =========================================================
+# PRÓLOGO CONCLUÍDO — CARREGAR JOGO
+# =========================================================
+
+func _on_prologue_finished(
+	prologue: Control
+) -> void:
+	if not is_prologue_open:
+		return
+
+	is_prologue_open = false
+
+	if is_instance_valid(prologue):
+		remove_child(prologue)
+		prologue.queue_free()
+
+	# Reutiliza o carregamento original do menu.
+		_start_game_loading()
+
+
 # =========================================================
 # INICIAR JOGO / TELA DE CARREGAMENTO
 # =========================================================
 
-func _on_start_pressed() -> void:
+func _start_game_loading() -> void:
 	if is_loading or active_panel != null or is_closing_panel:
 		return
 	if not ResourceLoader.exists(GAME_SCENE_PATH):
