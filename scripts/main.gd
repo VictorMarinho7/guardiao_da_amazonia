@@ -218,6 +218,40 @@ var current_stage: int = 1
 # Evita repetir os avisos de desbloqueio.
 var last_stage_announced: int = 1
 
+
+# =========================================================
+# SAUIM — DICAS EDUCATIVAS
+# =========================================================
+
+# Exibe uma dica educativa após três pedidos corretos
+# dentro do mesmo estágio.
+const SAUIM_TIP_INTERVAL: int = 3
+
+var correct_orders_since_tip: int = 0
+var last_sauim_tip: String = ""
+
+
+# =========================================================
+# SAUIM — DICAS CONTEXTUAIS NAS BARRACAS
+# =========================================================
+
+@export_category("Sauim - Dicas nas Barracas")
+
+@export_range(60.0, 300.0, 5.0)
+var sauim_stall_tip_radius: float = 150.0
+
+@export_range(0.5, 5.0, 0.1)
+var sauim_stall_tip_delay: float = 1.5
+
+@export_range(5.0, 90.0, 1.0)
+var sauim_stall_tip_cooldown: float = 25.0
+
+# Uma dica por barraca e por estágio, por partida.
+var sauim_stall_tips_shown: Dictionary = {}
+var sauim_stall_candidate: FoodStall = null
+var sauim_stall_candidate_time: float = 0.0
+var sauim_stall_cooldown_remaining: float = 0.0
+
 var score: int = 0
 
 var time_remaining: float = 0.0
@@ -476,6 +510,7 @@ func _process(delta: float) -> void:
 
 	update_current_order_timer(delta)
 	update_order_display(null)
+	update_sauim_stall_tips(delta)
 
 
 func update_mission_timer(
@@ -852,66 +887,69 @@ func handle_correct_delivery(customer: Customer) -> void:
 
 
 
-func handle_incorrect_delivery(
-	customer: Customer
-) -> void:
-	# Finaliza o tempo do pedido sem recompensa.
+func handle_incorrect_delivery(customer: Customer) -> void:
+	# Entrega incorreta não soma pontos.
 	finish_order_timer(customer, 0)
 
-	# Penalidade de um ponto de progresso.
-	# O contador nunca fica negativo.
-	completed_orders = maxi(
-		completed_orders - 1,
-		0
-	)
+	# Penalidade de um ponto de progresso, mínimo zero.
+	completed_orders = maxi(completed_orders - 1, 0)
 
-	# Feedback visual.
 	painel_feedback.exibir_resultado(false)
-
 	show_player_reaction(reaction_confused)
 	animate_reaction_error()
 
-	# Atualiza os sistemas da missão.
+	# O estágio desbloqueado nunca regride.
 	update_unfit_foods_progression()
 	update_customer_capacity()
 	update_progress_display()
 	update_score_display()
 
-	# =============================================
-	# FEEDBACK EDUCATIVO
-	# =============================================
+	# Monta orientações independentes para cada tipo de erro.
+	var explanations: Array[String] = []
 
-	var warning_text: String = (
-        "Pedido incorreto! Confira os alimentos "
-		+ "solicitados antes de entregar."
-	)
+	if customer.last_delivery_had_wrong_items:
+		if not customer.last_missing_items.is_empty():
+			explanations.append(
+				"Faltou: %s." % ", ".join(customer.last_missing_items)
+			)
+		else:
+			explanations.append(
+				"Os alimentos não correspondem ao pedido."
+			)
 
 	if customer.last_delivery_had_spoiled_food:
 		var spoiled_names: Array[String] = \
 			customer.get_last_spoiled_food_names()
 
-		if not spoiled_names.is_empty():
-			warning_text = (
-				", ".join(spoiled_names)
-				+ " não estava próprio para consumo!"
+		if spoiled_names.is_empty():
+			explanations.append(
+				"Um alimento estava impróprio para consumo."
 			)
 		else:
-			warning_text = (
-                "Um dos alimentos estava impróprio "
-				+ "para consumo!"
+			explanations.append(
+				"Impróprio: %s." % ", ".join(spoiled_names)
 			)
 
-	warning_text += (
-        " Você perdeu 1 ponto de progresso "
-		+ "(mínimo zero)."
-	)
+	if explanations.is_empty():
+		explanations.append("Confira os alimentos entregues.")
+
+	var warning_text: String = " ".join(explanations)
+
+	if customer.last_delivery_had_spoiled_food:
+		warning_text += " Verifique a conservação dos alimentos."
+	elif customer.last_delivery_had_wrong_items:
+		warning_text += " Compare os itens com o pedido."
+
+	warning_text += " Você perdeu 1 ponto de progresso."
+
+	# Proteção de diagnóstico: não esconde um erro de dados.
+	if current_stage < 4 and customer.last_delivery_had_spoiled_food:
+		push_warning(
+			"Alimento impróprio detectado antes do estágio 4!"
+		)
 
 	if is_instance_valid(sauim):
-		sauim.show_tip(
-			warning_text,
-			6.0,
-			&"alert"
-		)
+		sauim.show_tip(warning_text, 6.0, &"alert")
 
 
 # =========================================================
@@ -919,67 +957,249 @@ func handle_incorrect_delivery(
 # =========================================================
 
 
-func show_sauim_progression_message() -> void:
+# =========================================================
+# CATÁLOGO DE DICAS EDUCATIVAS POR ESTÁGIO
+# =========================================================
 
-	if not is_instance_valid(sauim):
+func get_sauim_stage_tips(stage: int) -> Array[String]:
+	var tips: Array[String] = []
+
+	match stage:
+		1:
+			tips = [
+				"Carboidratos são uma importante fonte de energia!",
+				"Arroz, milho e mandioca fornecem carboidratos.",
+				"A batata-doce também é fonte de carboidratos!"
+			]
+		2:
+			tips = [
+				"As proteínas ajudam no crescimento e na reparação dos tecidos.",
+				"Peixes, ovos e frango são fontes de proteínas.",
+				"Uma alimentação variada combina diferentes nutrientes!"
+			]
+		3:
+			tips = [
+				"Frutas e hortaliças fornecem vitaminas e minerais.",
+				"Variar os alimentos ajuda a obter diferentes nutrientes.",
+				"Açaí e cupuaçu fazem parte da diversidade alimentar amazônica!"
+			]
+		4:
+			tips = [
+				"Mofo e cheiro estranho podem indicar deterioração.",
+				"Nem todo alimento impróprio apresenta sinais visíveis!",
+				"Na dúvida sobre a segurança de um alimento, não o consuma."
+			]
+
+	return tips
+
+
+# =========================================================
+# PROGRESSÃO E FREQUÊNCIA DAS DICAS EDUCATIVAS
+# =========================================================
+
+func show_sauim_progression_message() -> void:
+	if game_finished or not is_instance_valid(sauim):
 		return
 
-	# =============================================
-	# NOVO ESTÁGIO DESBLOQUEADO
-	# =============================================
-
+	# A fala de desbloqueio tem prioridade e acontece uma vez.
 	if current_stage > last_stage_announced:
-
 		last_stage_announced = current_stage
+		correct_orders_since_tip = 0
+
+		if time_remaining <= low_time_warning:
+			return
 
 		match current_stage:
-
 			2:
 				sauim.show_tip(
-                    "Muito bem! Agora os pedidos "
-					+ "combinarão carboidratos e proteínas.",
-					6.0,
+					"Novo desafio! Agora os pedidos combinam "
+					+ "carboidratos e proteínas.",
+					5.0,
 					&"happy"
 				)
-
 			3:
 				sauim.show_tip(
-                    "Excelente! Agora os pedidos terão "
-					+ "carboidratos, proteínas e alimentos "
+					"Etapa 3! Agora os pedidos incluem alimentos "
 					+ "ricos em vitaminas e minerais.",
-					7.0,
+					5.0,
 					&"happy"
 				)
-
 			4:
 				sauim.show_tip(
-                    "Atenção! Alguns alimentos podem "
-					+ "estar deteriorados ou contaminados. "
-					+ "Observe bem antes de escolher!",
-					7.0,
+					"Atenção! Alguns alimentos podem estar "
+					+ "impróprios para consumo.",
+					5.0,
 					&"alert"
 				)
-
 		return
 
-	# =============================================
-	# FEEDBACK NORMAL
-	# =============================================
+	# Nos últimos segundos, evita disputar espaço com o aviso do tempo.
+	if time_remaining <= low_time_warning:
+		return
 
-	var messages: Array[String] = [
-		"Muito bem, Guardião!",
-		"Ótimo trabalho!",
-		"Continue assim!",
-		"Pedido entregue com sucesso!",
-        "A comunidade agradece sua ajuda!"
-	]
+	correct_orders_since_tip += 1
+	if correct_orders_since_tip < SAUIM_TIP_INTERVAL:
+		return
+	correct_orders_since_tip = 0
 
-	sauim.show_tip(
-		messages.pick_random(),
-		2.5,
-		&"happy"
+	var tips: Array[String] = get_sauim_stage_tips(current_stage)
+	if tips.is_empty():
+		return
+
+	var available_tips: Array[String] = []
+	for tip in tips:
+		if tip != last_sauim_tip:
+			available_tips.append(tip)
+
+	if available_tips.is_empty():
+		available_tips = tips.duplicate()
+
+	var selected_tip: String = available_tips.pick_random()
+	last_sauim_tip = selected_tip
+	sauim.show_tip(selected_tip, 4.5, &"happy")
+
+
+# =========================================================
+# SAUIM — PROXIMIDADE DAS BARRACAS
+# =========================================================
+
+func reset_sauim_stall_candidate() -> void:
+	sauim_stall_candidate = null
+	sauim_stall_candidate_time = 0.0
+
+
+func update_sauim_stall_tips(delta: float) -> void:
+	sauim_stall_cooldown_remaining = maxf(
+		sauim_stall_cooldown_remaining - delta,
+		0.0
 	)
 
+	if game_finished or not is_instance_valid(sauim):
+		reset_sauim_stall_candidate()
+		return
+
+	# Não interfere com a escolha de alimentos nem com falas em curso.
+	if stall_menu.is_open or sauim.tip_bubble.visible:
+		reset_sauim_stall_candidate()
+		return
+
+	# Os alertas de fim de tempo são prioritários.
+	if time_remaining <= low_time_warning:
+		reset_sauim_stall_candidate()
+		return
+
+	if sauim_stall_cooldown_remaining > 0.0:
+		reset_sauim_stall_candidate()
+		return
+
+	var nearest_stall: FoodStall = null
+	var nearest_distance_squared: float = (
+		sauim_stall_tip_radius * sauim_stall_tip_radius
+	)
+
+	for stall in get_active_stalls():
+		if not is_instance_valid(stall):
+			continue
+
+		var interaction_area: Area2D = (
+			stall.get_node_or_null("InteractionArea") as Area2D
+		)
+		var reference_position: Vector2 = stall.global_position
+		if interaction_area != null:
+			reference_position = interaction_area.global_position
+
+		var distance_squared: float = \
+			player.global_position.distance_squared_to(reference_position)
+
+		if distance_squared < nearest_distance_squared:
+			nearest_distance_squared = distance_squared
+			nearest_stall = stall
+
+	if nearest_stall == null:
+		reset_sauim_stall_candidate()
+		return
+
+	# Chave por estágio: a mesma barraca poderá ensinar novamente
+	# quando a missão avançar para um novo estágio.
+	var tip_key: String = "%d:%s" % [
+		current_stage,
+		nearest_stall.name
+	]
+
+	if sauim_stall_tips_shown.has(tip_key):
+		reset_sauim_stall_candidate()
+		return
+
+	if sauim_stall_candidate != nearest_stall:
+		sauim_stall_candidate = nearest_stall
+		sauim_stall_candidate_time = 0.0
+		return
+
+	sauim_stall_candidate_time += delta
+	if sauim_stall_candidate_time < sauim_stall_tip_delay:
+		return
+
+	var tip_text: String = get_sauim_contextual_tip(nearest_stall)
+	if tip_text.is_empty():
+		reset_sauim_stall_candidate()
+		return
+
+	sauim_stall_tips_shown[tip_key] = true
+	sauim_stall_cooldown_remaining = sauim_stall_tip_cooldown
+	reset_sauim_stall_candidate()
+	sauim.show_tip(tip_text, 4.5, &"idle")
+
+
+# =========================================================
+# SAUIM — CONTEÚDO EDUCATIVO NAS BARRACAS
+# =========================================================
+
+func get_sauim_contextual_tip(stall: FoodStall) -> String:
+	if stall == stall_graos:
+		if current_stage >= 4:
+			return (
+				"Observe os grãos e raízes! Mofo e odores "
+				+ "estranhos podem indicar deterioração."
+			)
+		return (
+			"Arroz, milho e macaxeira fornecem carboidratos, "
+			+ "importantes fontes de energia!"
+		)
+
+	if stall == stall_proteinas:
+		if current_stage >= 4:
+			return (
+				"Atenção aos peixes e carnes! A conservação "
+				+ "adequada ajuda a evitar doenças."
+			)
+		return (
+			"Peixes, frango e ovos fornecem proteínas, "
+			+ "importantes para o crescimento!"
+		)
+
+	if stall == stall_frutas:
+		if current_stage >= 4:
+			return (
+				"Observe as frutas! Mofo ou cheiro estranho "
+				+ "podem indicar deterioração."
+			)
+		return (
+			"As frutas ajudam a fornecer fibras, vitaminas "
+			+ "e minerais para o organismo!"
+		)
+
+	if stall == stall_hortalicas:
+		if current_stage >= 4:
+			return (
+				"Confira as hortaliças! Mofo e alterações "
+				+ "incomuns podem indicar deterioração."
+			)
+		return (
+			"Alface, cenoura e tomate ajudam a tornar "
+			+ "a alimentação mais variada!"
+		)
+
+	return ""
 
 
 # =========================================================

@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://si58oe8e7cbt" path="res://assets/characters/sauim/move/1.png" id="15_l4k1o"]
 [ext_resource type="Texture2D" uid="uid://b31jfosu4cjma" path="res://assets/characters/sauim/move/2.png" id="16_6iii1"]
 [ext_resource type="Texture2D" uid="uid://rwka7tru767u" path="res://assets/characters/sauim/move/3.png" id="17_qqay8"]
+[ext_resource type="FontFile" uid="uid://bmurncvl25m2s" path="res://fonts/PixelifySans-VariableFont_wght.ttf" id="18_6ty5d"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_106rf"]
 animations = [{
@@ -98,12 +99,12 @@ sprite_frames = SubResource("SpriteFrames_106rf")
 animation = &"move"
 
 [node name="TipBubble" type="PanelContainer" parent="." unique_id=1256714367]
-visible = false
-custom_minimum_size = Vector2(220, 70)
+custom_minimum_size = Vector2(220, 0)
 offset_left = -110.0
 offset_top = -110.0
 offset_right = -70.0
 offset_bottom = -70.0
+scale = Vector2(0.85, 0.85)
 mouse_filter = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="TipBubble" unique_id=398748204]
@@ -114,7 +115,10 @@ theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
 [node name="TipLabel" type="Label" parent="TipBubble/MarginContainer" unique_id=1598739004]
+custom_minimum_size = Vector2(220, -1)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("18_6ty5d")
+theme_override_font_sizes/font_size = 13
 text = "Dica do Sauim"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -127,6 +127,9 @@ func _physics_process(delta: float) -> void:
 
 	update_facing()
 
+# Mantém o balão posicionado acima do Sauim.
+	update_tip_bubble_position()
+
 	if reaction_locked:
 		return
 
@@ -217,7 +220,11 @@ func show_tip(
 		final_duration = default_tip_duration
 
 	tip_label.text = text
+	tip_bubble.reset_size()
 	tip_bubble.visible = true
+
+# Atualiza o tamanho após o texto mudar.
+	tip_bubble.call_deferred("reset_size")
 
 	reaction_locked = true
 
@@ -247,3 +254,27 @@ func hide_tip() -> void:
 	reaction_locked = false
 
 	play_animation(&"idle")
+
+
+# =========================================================
+# POSICIONAMENTO DO BALÃO
+# =========================================================
+
+func update_tip_bubble_position() -> void:
+	if not is_instance_valid(tip_bubble):
+		return
+
+	if not tip_bubble.visible:
+		return
+
+	# Considera a escala própria do balão.
+	var displayed_size: Vector2 = (
+		tip_bubble.size * tip_bubble.scale
+	)
+
+	# Centraliza horizontalmente e posiciona
+	# o balão acima do Sauim.
+	tip_bubble.position = Vector2(
+		-displayed_size.x / 2.0,
+		-displayed_size.y - 28.0
+	)

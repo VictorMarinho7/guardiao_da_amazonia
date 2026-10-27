@@ -91,6 +91,9 @@ var last_delivery_had_spoiled_food: bool = false
 
 var last_delivery_had_wrong_items: bool = false
 
+# Registra quais alimentos pedidos não foram entregues.
+var last_missing_items: Array[String] = []
+
 var last_spoiled_foods: Array[FoodData] = []
 
 # -- NOVAS VARIÁVEIS PARA CONVERSA EM DUPLA --
@@ -246,6 +249,7 @@ func start_customer_route(
 	last_delivery_had_wrong_items = false
 	last_spoiled_foods.clear()
 	requested_items.clear()
+	last_missing_items.clear()
 	
 	order_label.visible = false
 	message_label.visible = false
@@ -362,6 +366,7 @@ func set_order(
 	last_delivery_had_wrong_items = false
 
 	last_spoiled_foods.clear()
+	last_missing_items.clear()
 
 	update_order_label()
 	order_label.visible = false
@@ -435,6 +440,8 @@ func interact(player: Player) -> void:
 
 	last_delivery_had_wrong_items = \
 		not missing_items.is_empty()
+	# Guarda os alimentos ausentes antes de limpar a mochila.
+	last_missing_items = missing_items.duplicate()
 
 	var delivered_items: Array[FoodData] = []
 	delivered_items.append_array(selected_items)
