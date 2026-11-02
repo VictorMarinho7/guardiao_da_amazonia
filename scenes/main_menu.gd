@@ -123,6 +123,9 @@ func _ready() -> void:
 	_setup_panel(settings_panel)
 	panel_base_positions[settings_panel] = settings_panel.position
 	_load_settings()
+	# Áudio inicial do menu
+	AudioManager.stop_ambience()
+	AudioManager.play_music("menu_music")
 
 	start_button.pressed.connect(_on_start_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
@@ -143,6 +146,7 @@ func _ready() -> void:
 	loading_logo.resized.connect(func() -> void: loading_logo.pivot_offset = loading_logo.size / 2.0)
 
 	_setup_button_animations()
+	_setup_menu_audio()
 	_start_menu_logo_animation()
 	_animate_buttons_intro()
 	print("Guardião da Amazônia - Menu inicializado!")
@@ -504,6 +508,8 @@ func _on_start_pressed() -> void:
 	)
 
 	is_prologue_open = true
+	# Para a música do menu ao abrir o prólogo.
+	AudioManager.stop_music()
 
 	_set_menu_buttons_enabled(false)
 
@@ -771,3 +777,24 @@ func _load_settings() -> void:
 	sfx_slider.set_value_no_signal(clampf(sfx_volume, 0.0, 100.0))
 	_set_bus_volume("Music", music_slider.value)
 	_set_bus_volume("SFX", sfx_slider.value)
+
+
+# =========================================================
+# AUDIO — MENU PRINCIPAL
+# =========================================================
+
+func _setup_menu_audio() -> void:
+	var buttons: Array[Button] = [
+		start_button,
+		settings_button,
+		credits_button,
+		settings_back_button,
+		credits_back_button
+	]
+
+	for button in buttons:
+		button.pressed.connect(_play_menu_button_sfx)
+
+
+func _play_menu_button_sfx() -> void:
+	AudioManager.play_sfx("ui_click", -4.0)

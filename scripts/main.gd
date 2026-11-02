@@ -324,10 +324,12 @@ func _ready() -> void:
 	mission_progress.max_value = target_orders
 	mission_progress.value = completed_orders
 	mission_order_text.text = "Pedido: Aguardando cliente..."
-	mission_progress_text.text = "Pedidos: %d/%d" % [
-		completed_orders,
-		target_orders
-	]
+
+	# A MissionBar tem 238 px de largura. Reservamos até
+	# 220 px para o contador com a fila de clientes.
+	mission_progress_text.position = Vector2(10.0, 53.0)
+	mission_progress_text.size = Vector2(220.0, 26.0)
+	mission_progress_text.add_theme_font_size_override("font_size", 15)
 
 	setup_inventory_slots()
 
@@ -337,6 +339,9 @@ func _ready() -> void:
 
 	player.inventory_changed.connect(update_inventory_display)
 	player.inventory_selection_changed.connect(_on_inventory_selection_changed)
+
+	# Reproduz o som somente quando a coleta da barraca for concluida.
+	stall_menu.food_collected.connect(_on_food_collected_audio)
 
 	customer_manager.customer_reached_service.connect(_on_customer_reached_service)
 	customer_manager.customer_order_completed.connect(on_order_completed)
@@ -354,7 +359,19 @@ func _ready() -> void:
 	update_unfit_foods_progression()
 	update_customer_capacity()
 
+	# A musica e a ambientacao podem ser conectadas antes dos arquivos chegarem.
+	AudioManager.play_music("gameplay_music")
+	AudioManager.play_ambience("amazon_ambience")
+
 	call_deferred("_show_sauim_intro")
+
+
+# =========================================================
+# AUDIO — COLETA DE ALIMENTOS
+# =========================================================
+
+func _on_food_collected_audio(_food: FoodData) -> void:
+	AudioManager.play_sfx("food_pickup")
 
 
 # =========================================================
@@ -511,6 +528,7 @@ func _process(delta: float) -> void:
 
 	update_current_order_timer(delta)
 	update_order_display(null)
+	update_customer_focus_markers()
 	update_sauim_stall_tips(delta)
 
 
@@ -529,6 +547,7 @@ func update_mission_timer(
 		and not low_time_warning_shown
 	):
 		low_time_warning_shown = true
+		AudioManager.play_sfx("time_warning")
 
 		if is_instance_valid(sauim):
 			sauim.show_tip(
@@ -636,6 +655,10 @@ func _on_customer_reached_service(
 		customer
 )
 
+	# A indicação aparece somente quando este cliente
+	# estiver pronto para ser atendido e dentro do alcance.
+	create_customer_focus_marker(customer)
+
 
 func _on_customer_left(
 	_customer: Customer
@@ -701,6 +724,7 @@ func generate_new_order(
 		new_order.duplicate()
 
 	start_order_timer(customer)
+	AudioManager.play_sfx("new_order")
 	update_order_display(customer)
 
 
@@ -871,6 +895,10 @@ func handle_correct_delivery(customer: Customer) -> void:
 	finish_order_timer(customer, earned_points)
 	completed_orders += 1
 
+	# Na ultima entrega, deixa apenas a vinheta de vitoria tocar.
+	if completed_orders < target_orders:
+		AudioManager.play_sfx("order_success")
+
 	# Verifica se um novo estágio foi desbloqueado.
 	update_stage_progression()
 
@@ -892,6 +920,7 @@ func handle_correct_delivery(customer: Customer) -> void:
 func handle_incorrect_delivery(customer: Customer) -> void:
 	# Entrega incorreta não soma pontos.
 	finish_order_timer(customer, 0)
+	AudioManager.play_sfx("order_error")
 
 	# Penalidade de um ponto de progresso, mínimo zero.
 	completed_orders = maxi(completed_orders - 1, 0)
@@ -1379,58 +1408,161 @@ func update_inventory_selection_visual() -> void:
 
 
 # =========================================================
-# HUD
+# CLIENTES — MARCADOR DE ATENDIMENTO
 # =========================================================
 
-func get_focused_customer() -> Customer:
-	var nearest: Customer = null
-	var shortest: float = INF
+func create_customer_focus_marker(customer: Customer) -> void:
+	if not is_instance_valid(customer):
+		return
+
+	if customer.has_node("FocusMarker"):
+		return
+
+	var marker: Label = Label.new()
+	marker.name = "FocusMarker"
+	marker.text = "▼ ATENDER"
+	marker.position = Vector2(-55.0, 45.0)
+	marker.size = Vector2(110.0, 24.0)
+	marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.z_index = 1
+	marker.visible = false
+	marker.add_theme_font_size_override("font_size", 11)
+	marker.add_theme_color_override("font_color", Color("#FFE498"))
+	marker.add_theme_color_override("font_outline_color", Color("#172B24"))
+	marker.add_theme_constant_override("outline_size", 2)
+
+	var pixel_font: Font = load(
+		"res://fonts/PixelifySans-VariableFont_wght.ttf"
+	) as Font
+	if pixel_font != null:
+		marker.add_theme_font_override("font", pixel_font)
+
+	customer.add_child(marker)
+
+
+func update_customer_focus_markers() -> void:
+	if not is_instance_valid(player):
+		return
+
+	# Usa exatamente o alvo do botão Interagir, evitando
+	# marcar um cliente diferente daquele que será atendido.
+	var target: Node = player.get_closest_interactable()
+
+	for customer: Customer in customer_manager.get_active_customers():
+		if not is_instance_valid(customer):
+			continue
+
+		var marker: Label = (
+			customer.get_node_or_null("FocusMarker") as Label
+		)
+		if marker == null:
+			continue
+
+		marker.visible = (
+			target == customer
+			and not customer.completed
+			and customer.current_state == Customer.State.WAITING_FOR_ORDER
+			and customer_order_times.has(customer)
+			and not stall_menu.is_open
+		)
+
+
+# =========================================================
+# HUD — PEDIDOS SIMULTÂNEOS
+# =========================================================
+
+func get_waiting_customer_count() -> int:
+	var waiting_count: int = 0
+
 	for candidate in customer_order_times.keys():
-		if not is_instance_valid(candidate) or candidate.completed:
+		if not is_instance_valid(candidate):
+			continue
+		if candidate.completed:
+			continue
+		if candidate.current_state == Customer.State.WAITING_FOR_ORDER:
+			waiting_count += 1
+
+	return waiting_count
+
+
+func get_focused_customer() -> Customer:
+	# Se o botão Interagir alcançar um cliente com pedido,
+	# esse é exatamente o cliente exibido no HUD.
+	var target: Node = player.get_closest_interactable()
+
+	if target is Customer:
+		var nearby_customer: Customer = target as Customer
+		if (
+			not nearby_customer.completed
+			and nearby_customer.current_state == Customer.State.WAITING_FOR_ORDER
+			and customer_order_times.has(nearby_customer)
+		):
+			return nearby_customer
+
+	# Fora do alcance, mostra o pedido mais próximo
+	# apenas como referência para o jogador.
+	var nearest: Customer = null
+	var shortest_distance: float = INF
+
+	for candidate in customer_order_times.keys():
+		if not is_instance_valid(candidate):
+			continue
+		if candidate.completed:
 			continue
 		if candidate.current_state != Customer.State.WAITING_FOR_ORDER:
 			continue
-		var distance: float = player.global_position.distance_squared_to(candidate.global_position)
-		if distance < shortest:
-			shortest = distance
+
+		var distance: float = player.global_position.distance_squared_to(
+			candidate.global_position
+		)
+		if distance < shortest_distance:
+			shortest_distance = distance
 			nearest = candidate
+
 	return nearest
 
 
+func update_queue_counter() -> void:
+	if not is_instance_valid(mission_progress_text):
+		return
+
+	var next_text: String = "Pedidos: %d/%d | Fila: %d" % [
+		completed_orders,
+		target_orders,
+		get_waiting_customer_count()
+	]
+	if mission_progress_text.text != next_text:
+		mission_progress_text.text = next_text
+
+
 func update_order_display(_customer: Customer) -> void:
+	# Atualiza também a quantidade de clientes que aguardam.
+	update_queue_counter()
+
 	var customer: Customer = get_focused_customer()
 	if customer == null:
 		mission_order_text.text = "Pedido: Aguardando cliente..."
+		mission_order_text.tooltip_text = ""
 		return
-	var count: int = customer_order_times.size()
-	var prefix: String = "Pedido: " if count <= 1 else "Próximo (%d): " % count
-	mission_order_text.text = prefix + " + ".join(customer.requested_items)
+
+	var target: Node = player.get_closest_interactable()
+	var prefix: String = "Atender: " if target == customer else "Próximo: "
+	var order_description: String = " + ".join(customer.requested_items)
+
+	var next_text: String = prefix + order_description
+	if mission_order_text.text != next_text:
+		mission_order_text.text = next_text
+	mission_order_text.tooltip_text = order_description
 
 
 func update_progress_display() -> void:
+	if is_instance_valid(mission_progress):
+		mission_progress.max_value = target_orders
+		mission_progress.value = completed_orders
 
-	if is_instance_valid(
-		mission_progress
-	):
-		mission_progress.max_value = \
-			target_orders
-
-		mission_progress.value = \
-			completed_orders
-
-	if is_instance_valid(
-		mission_progress_text
-	):
-		mission_progress_text.text = (
-			"Pedidos: "
-			+ str(
-				completed_orders
-			)
-			+ "/"
-			+ str(
-				target_orders
-			)
-		)
+	update_queue_counter()
 
 
 func update_score_display() -> void:
@@ -1609,6 +1741,12 @@ func finish_mission(victory: bool) -> void:
 	game_finished = true
 	mission_won = victory
 	order_active = false
+
+	# Encerra o audio da partida antes da tela de resultados.
+	AudioManager.stop_music()
+	AudioManager.stop_ambience()
+	if victory:
+		AudioManager.play_sfx("victory")
 
 	# A tela de resultado tem prioridade sobre qualquer fala.
 	if is_instance_valid(sauim):

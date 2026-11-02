@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="GuardiaoDaAmazonia"
-run/main_scene="uid://co0vn6acpboi5"
+run/main_scene="uid://cbdxbe8mgd6vw"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 AmbientDialogueManager="*uid://b0pr8l3qb2mub"
 SceneTransition="*uid://gopauq7gpjr4"
+AudioManager="*uid://dilpbx5jo2spc"
 
 [display]
 

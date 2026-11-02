@@ -181,14 +181,15 @@ func get_closest_interactable() -> Node:
 	return closest_target
 
 
-func update_interaction_hint() -> void:
-	if not controls_enabled:
-		interaction_hint.visible = false
-		return
 
-	interaction_hint.visible = (
-		get_closest_interactable() != null
-	)
+# =========================================================
+# INDICADOR DE INTERAÇÃO
+# =========================================================
+
+func update_interaction_hint() -> void:
+	# Oculta permanentemente o texto "Interagir".
+	# A interação com clientes e barracas continua funcionando.
+	interaction_hint.visible = false
 
 
 func try_interact() -> void:

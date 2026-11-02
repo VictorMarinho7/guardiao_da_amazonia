@@ -80,7 +80,6 @@ script = ExtResource("1_jyhfs")
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
-debug_mode = true
 debug_start_completed_orders = 10
 enable_multiple_customers = true
 
@@ -231,6 +230,8 @@ offset_left = 7.0
 offset_top = 7.0
 offset_right = 233.0
 offset_bottom = 30.0
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 16
 text = "Pedido: Aguardando cliente..."
 vertical_alignment = 1
 clip_text = true
@@ -257,8 +258,10 @@ layout_mode = 1
 anchors_preset = -1
 offset_left = 10.0
 offset_top = 53.0
-offset_right = 114.0
-offset_bottom = 76.0
+offset_right = 235.0
+offset_bottom = 79.0
+theme_override_fonts/font = ExtResource("25_5q0nq")
+theme_override_font_sizes/font_size = 19
 text = "Pedidos: 0/26"
 
 [node name="PlayerReactionPanel" type="Control" parent="HUD/HUDRoot" unique_id=1985925645]
