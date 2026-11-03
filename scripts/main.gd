@@ -1382,29 +1382,87 @@ func _on_inventory_selection_changed(
 	update_inventory_selection_visual()
 
 
+
+# =========================================================
+# VISUAL DA SELEÇÃO DA MOCHILA
+# =========================================================
+
 func update_inventory_selection_visual() -> void:
-	for index in range(
-		inventory_slot_buttons.size()
-	):
-		var slot: Button = \
-			inventory_slot_buttons[index]
+	for index in range(inventory_slot_buttons.size()):
+		var slot: Button = inventory_slot_buttons[index]
 
-		if (
+		var has_item: bool = (
 			index < player.get_inventory_count()
-			and player.is_inventory_item_selected(
-				index
-			)
-		):
-			slot.modulate = Color(
-				1.0,
-				1.0,
-				0.55,
-				1.0
-			)
+		)
 
-		else:
-			slot.modulate = \
-				Color.WHITE
+		var is_selected: bool = (
+			has_item
+			and player.is_inventory_item_selected(index)
+		)
+
+		# Cores padrão.
+		var background_color := Color("#184C65")
+		var border_color := Color("#48778C")
+		var border_width: int = 1
+
+		# Apenas a borda fica dourada.
+		if is_selected:
+			border_color = Color("#FFE18B")
+			border_width = 3
+
+		var normal_style := create_inventory_slot_style(
+			background_color,
+			border_color,
+			border_width
+		)
+
+		var hover_style := create_inventory_slot_style(
+			Color("#235F79"),
+			border_color,
+			border_width
+		)
+
+		var empty_style := create_inventory_slot_style(
+			Color("#173B4D"),
+			Color("#34566A"),
+			1
+		)
+
+		slot.add_theme_stylebox_override(
+			"normal", normal_style
+		)
+		slot.add_theme_stylebox_override(
+			"hover", hover_style
+		)
+		slot.add_theme_stylebox_override(
+			"pressed", normal_style
+		)
+		slot.add_theme_stylebox_override(
+			"disabled", empty_style
+		)
+
+		# Preserva as cores originais dos alimentos.
+		slot.modulate = Color.WHITE
+
+
+# =========================================================
+# CRIAÇÃO DO ESTILO DOS SLOTS
+# =========================================================
+
+func create_inventory_slot_style(
+	background_color: Color,
+	border_color: Color,
+	border_width: int
+) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+
+	style.bg_color = background_color
+	style.border_color = border_color
+
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(3)
+
+	return style
 
 
 # =========================================================

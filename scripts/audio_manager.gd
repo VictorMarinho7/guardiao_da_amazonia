@@ -69,8 +69,6 @@ func _ready() -> void:
 # =========================================================
 
 func _get_stream(event_name: String) -> AudioStream:
-	print("[AUDIO TESTE] Evento: ", event_name)
-	
 	if cached_streams.has(event_name):
 		return cached_streams[event_name] as AudioStream
 

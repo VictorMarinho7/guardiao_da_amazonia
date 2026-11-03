@@ -47,6 +47,54 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_amptk"]
+bg_color = Color(0.14117648, 0.2, 0.16078432, 0.8039216)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6039216, 0.4862745, 0.2784314, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bko7p"]
+bg_color = Color(0.09411765, 0.29803923, 0.39607844, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28235295, 0.46666667, 0.54901963, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d611w"]
+bg_color = Color(0.13725491, 0.37254903, 0.4745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5686275, 0.68235296, 0.7254902, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_th4w3"]
+bg_color = Color(0.09019608, 0.23137255, 0.3019608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.20392157, 0.3372549, 0.41568628, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_k4pr2"]
 texture = ExtResource("16_vxglm")
 
@@ -80,7 +128,6 @@ script = ExtResource("1_jyhfs")
 reaction_normal = ExtResource("2_5q0nq")
 reaction_happy = ExtResource("3_dgi5k")
 reaction_confused = ExtResource("4_j8jky")
-debug_start_completed_orders = 10
 enable_multiple_customers = true
 
 [node name="Background" type="Sprite2D" parent="." unique_id=987169336]
@@ -182,29 +229,44 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PainelFeedback" type="Control" parent="HUD/HUDRoot" unique_id=484895834]
-anchors_preset = 0
-offset_left = 648.0
-offset_top = 116.0
-offset_right = 688.0
-offset_bottom = 156.0
+custom_minimum_size = Vector2(186, 46)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -93.0
+offset_top = 100.0
+offset_right = 93.0
+offset_bottom = 146.0
+grow_horizontal = 2
 script = ExtResource("14_y6deb")
 tex_correto = ExtResource("15_og1vs")
 tex_errado = ExtResource("16_2wyq8")
 
 [node name="Fundo" type="TextureRect" parent="HUD/HUDRoot/PainelFeedback" unique_id=1508895627]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("15_og1vs")
 expand_mode = 1
 stretch_mode = 3
 
 [node name="Texto" type="Label" parent="HUD/HUDRoot/PainelFeedback" unique_id=42690521]
 layout_mode = 0
-offset_left = -39.0
-offset_top = 9.0
-offset_right = 78.0
-offset_bottom = 32.0
+offset_left = 35.0
+offset_top = 12.0
+offset_right = 152.0
+offset_bottom = 35.0
+theme_override_fonts/font = ExtResource("25_5q0nq")
 
 [node name="MissionBar" type="Panel" parent="HUD/HUDRoot" unique_id=1449468800]
 layout_mode = 1
@@ -296,12 +358,29 @@ offset_bottom = 54.0
 theme_override_font_sizes/font_size = 24
 text = "Mochila: vazia"
 
+[node name="InventoryBackground" type="Panel" parent="HUD/HUDRoot" unique_id=1819863059]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -98.0
+offset_top = 4.0
+offset_right = 98.0
+offset_bottom = 68.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_amptk")
+
 [node name="InventorySlots" type="HBoxContainer" parent="HUD/HUDRoot" unique_id=355127905]
-layout_mode = 0
-offset_left = 582.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -84.0
 offset_top = 10.0
-offset_right = 750.0
+offset_right = 84.0
 offset_bottom = 62.0
+grow_horizontal = 2
 theme_override_constants/separation = 6
 
 [node name="Slot1" type="Button" parent="HUD/HUDRoot/InventorySlots" unique_id=261669125]
@@ -309,6 +388,9 @@ custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
 focus_mode = 0
 theme_override_constants/icon_max_width = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_bko7p")
+theme_override_styles/hover = SubResource("StyleBoxFlat_d611w")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_th4w3")
 expand_icon = true
 
 [node name="Slot2" type="Button" parent="HUD/HUDRoot/InventorySlots" unique_id=1117380457]
@@ -360,6 +442,7 @@ offset_left = 79.80798
 offset_top = 9.0
 offset_right = 133.16798
 offset_bottom = 37.0
+theme_override_fonts/font = ExtResource("25_5q0nq")
 theme_override_font_sizes/font_size = 20
 text = "01:30"
 paragraph_separator = "\\nentas para finanças pe"
@@ -373,6 +456,7 @@ offset_left = 12.0
 offset_top = 60.75
 offset_right = 75.0
 offset_bottom = 76.0
+theme_override_fonts/font = ExtResource("25_5q0nq")
 theme_override_font_sizes/font_size = 20
 text = "0"
 
