@@ -103,8 +103,22 @@ func update_responsive_layout() -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inventory_label.custom_minimum_size = Vector2.ZERO
 	inventory_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	return_button.custom_minimum_size = Vector2.ZERO
-	close_button.custom_minimum_size = Vector2.ZERO
+	
+# =========================================================
+# BOTOES RESPONSIVOS DA BARRACA
+# =========================================================
+
+	return_button.custom_minimum_size = Vector2(0.0, 46.0)
+	close_button.custom_minimum_size = Vector2(0.0, 46.0)
+
+	return_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	footer.add_theme_constant_override("separation", 10)
+
+	return_button.add_theme_font_size_override("font_size", 14)
+	close_button.add_theme_font_size_override("font_size", 14)
+
 	return_button.add_theme_font_size_override("font_size", 13)
 	close_button.add_theme_font_size_override("font_size", 13)
 	inventory_label.add_theme_font_size_override("font_size", 13)
