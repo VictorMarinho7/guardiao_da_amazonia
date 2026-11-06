@@ -101,6 +101,14 @@ var changing_scene: bool = false
 # =========================================================
 
 func _ready() -> void:
+	# Conectamos primeiro para não perder o clique na troca de cena.
+	back_button.pressed.connect(_play_story_button_sfx)
+	skip_button.pressed.connect(_play_story_button_sfx)
+	next_button.pressed.connect(_play_story_button_sfx)
+	if screen_mode == ScreenMode.PROLOGUE:
+		AudioManager.play_music("prologue_music")
+	else:
+		AudioManager.play_music("epilogue_music")
 	back_button.pressed.connect(_on_back_button_pressed)
 	skip_button.pressed.connect(_on_skip_button_pressed)
 	next_button.pressed.connect(_on_next_button_pressed)
@@ -249,3 +257,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and current_page > 0:
 		_on_back_button_pressed()
 		get_viewport().set_input_as_handled()
+
+
+# Clique de navegação das páginas de história.
+func _play_story_button_sfx() -> void:
+	AudioManager.play_sfx("ui_click", -4.0)

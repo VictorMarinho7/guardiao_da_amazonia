@@ -348,6 +348,8 @@ func _ready() -> void:
 	customer_manager.customer_left.connect(_on_customer_left)
 
 	# Botões da tela final.
+	restart_button.pressed.connect(_play_result_button_click)
+	menu_button.pressed.connect(_play_result_button_click)
 	restart_button.pressed.connect(restart_mission)
 	menu_button.pressed.connect(return_to_main_menu)
 
@@ -1371,6 +1373,9 @@ func _on_inventory_slot_pressed(
 	):
 		return
 
+	# Só toca quando o slot contém um alimento.
+	AudioManager.play_sfx("ui_click", -6.0)
+
 	player.toggle_inventory_item_selection(
 		index
 	)
@@ -1805,6 +1810,8 @@ func finish_mission(victory: bool) -> void:
 	AudioManager.stop_ambience()
 	if victory:
 		AudioManager.play_sfx("victory")
+	else:
+		AudioManager.play_music("defeat_music")
 
 	# A tela de resultado tem prioridade sobre qualquer fala.
 	if is_instance_valid(sauim):
@@ -1912,3 +1919,8 @@ func return_to_main_menu() -> void:
 	var error: Error = get_tree().change_scene_to_file(destination_path)
 	if error != OK:
 		push_error("Não foi possível abrir a cena: " + destination_path)
+
+
+# Clique dos botões nas telas MISSÃO CONCLUÍDA e TEMPO ESGOTADO.
+func _play_result_button_click() -> void:
+	AudioManager.play_sfx("ui_click", -4.0)

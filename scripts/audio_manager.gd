@@ -12,6 +12,9 @@ const MAX_SIMULTANEOUS_SFX: int = 12
 
 const AUDIO_BASE_PATHS: Dictionary = {
 	"menu_music": "res://assets/audio/music/menu_theme",
+	"prologue_music": "res://assets/audio/music/prologue_theme",
+	"loading_music": "res://assets/audio/music/loading_theme",
+	"epilogue_music": "res://assets/audio/music/epilogue_theme",
 	"gameplay_music": "res://assets/audio/music/gameplay_theme",
 	"ui_click": "res://assets/audio/sfx/ui/ui_click",
 	"food_pickup": "res://assets/audio/sfx/food/food_pickup",
@@ -20,6 +23,7 @@ const AUDIO_BASE_PATHS: Dictionary = {
 	"order_error": "res://assets/audio/sfx/customers/order_error",
 	"time_warning": "res://assets/audio/sfx/alerts/time_warning",
 	"victory": "res://assets/audio/sfx/results/victory",
+	"defeat_music": "res://assets/audio/music/defeat_theme",
 	"amazon_ambience": "res://assets/audio/ambience/amazon_river"
 }
 
@@ -40,6 +44,8 @@ var active_sfx: Array[AudioStreamPlayer] = []
 # =========================================================
 
 func _ready() -> void:
+	# UI continua emitindo cliques enquanto a missão está pausada.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "MusicPlayer"
 	music_player.bus = &"Music"
@@ -123,6 +129,8 @@ func stop_music() -> void:
 
 
 func _on_music_finished() -> void:
+	if current_music == "defeat_music":
+		return
 	if current_music != "" and music_player.stream != null:
 		music_player.play()
 
@@ -241,3 +249,12 @@ func get_missing_audio_events() -> Array[String]:
 			missing.append(key)
 
 	return missing
+
+
+# Pausa música e ambiente sem reiniciar suas posições de reprodução.
+# Os efeitos ui_click continuam ativos no barramento SFX.
+func set_gameplay_audio_paused(paused: bool) -> void:
+	if is_instance_valid(music_player):
+		music_player.stream_paused = paused
+	if is_instance_valid(ambience_player):
+		ambience_player.stream_paused = paused

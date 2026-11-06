@@ -45,6 +45,9 @@ func _ready() -> void:
 	root.visible = false
 	return_button.text = "Devolver"
 	return_button.disabled = true
+	# Sons de clique dos botões Devolver e Fechar.
+	close_button.pressed.connect(_play_stall_button_sfx)
+	return_button.pressed.connect(_play_stall_button_sfx)
 	close_button.pressed.connect(_on_close_button_pressed)
 	return_button.pressed.connect(_on_return_button_pressed)
 	selection_basket.food_dropped.connect(_on_basket_food_dropped)
@@ -432,3 +435,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_open and not is_animating and event.is_action_pressed("ui_cancel"):
 		close_menu()
 		get_viewport().set_input_as_handled()
+
+# Som dos botões da barraca (sem alterar a coleta de alimentos).
+func _play_stall_button_sfx() -> void:
+	AudioManager.play_sfx("ui_click", -6.0)

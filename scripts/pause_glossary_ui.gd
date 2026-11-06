@@ -89,6 +89,7 @@ func _exit_tree() -> void:
 	# Nunca deixe o próximo cenário congelado ao abandonar esta cena.
 	if _paused_here:
 		get_tree().paused = false
+		AudioManager.set_gameplay_audio_paused(false)
 		_paused_here = false
 
 
@@ -389,6 +390,7 @@ func _button(text_value: String, callback: Callable, wide: bool = true) -> Butto
 	button.add_theme_stylebox_override("normal", _style(Color("#4C392D"), COLOR_BORDER, 2))
 	button.add_theme_stylebox_override("hover", _style(Color("#654B35"), Color("#F2CF91"), 2))
 	button.add_theme_stylebox_override("pressed", _style(Color("#30251D"), COLOR_BORDER, 2))
+	button.pressed.connect(_play_pause_glossary_click)
 	button.pressed.connect(callback)
 	return button
 
@@ -434,6 +436,7 @@ func _update_responsive_layout() -> void:
 
 func _pause_and_show_overlay() -> void:
 	_paused_here = true
+	AudioManager.set_gameplay_audio_paused(true)
 	get_tree().paused = true
 	_overlay.show()
 	_pause_button.hide()
@@ -465,6 +468,7 @@ func _resume_game() -> void:
 	_overlay.hide()
 	_paused_here = false
 	get_tree().paused = false
+	AudioManager.set_gameplay_audio_paused(false)
 	var show_buttons: bool = not _game_finished()
 	_pause_button.visible = show_buttons
 	_book_button.visible = show_buttons
@@ -477,6 +481,7 @@ func _show_pause_panel() -> void:
 
 
 func _on_filters_changed(_index: int) -> void:
+	_play_pause_glossary_click()
 	_refresh_food_list()
 
 
@@ -512,6 +517,7 @@ func _refresh_food_list() -> void:
 
 
 func _on_food_selected(index: int) -> void:
+	_play_pause_glossary_click()
 	_show_food_detail(index)
 
 
@@ -539,6 +545,7 @@ func _execute_confirmed_action() -> void:
 	_overlay.hide()
 	_paused_here = false
 	get_tree().paused = false
+	AudioManager.set_gameplay_audio_paused(false)
 	if action == "restart":
 		var reload_result: Error = get_tree().reload_current_scene()
 		if reload_result != OK:
@@ -573,3 +580,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _game_finished():
 		_open_pause()
 		get_viewport().set_input_as_handled()
+
+
+# Efeito de clique para navegação, pausa e glossário.
+func _play_pause_glossary_click() -> void:
+	AudioManager.play_sfx("ui_click", -4.0)

@@ -553,6 +553,7 @@ func _start_game_loading() -> void:
 		return
 
 	is_loading = true
+	AudioManager.play_music("loading_music")
 	_set_menu_buttons_enabled(false)
 	_reset_button_scales()
 	loading_bar.value = 0.0
@@ -688,6 +689,7 @@ func _wait_for_game_scene(start_time: int) -> void:
 func _loading_failed(message: String) -> void:
 	push_error(message)
 	is_loading = false
+	AudioManager.play_music("menu_music")
 	loading_text.text = message
 	_stop_logo_animation()
 	_stop_loading_tips()
