@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" uid="uid://bmurncvl25m2s" path="res://fonts/PixelifySans-VariableFont_wght.ttf" id="3_e1pub"]
 
 [node name="SpeechBubble" type="Control" unique_id=266115359]
+z_index = 1
 custom_minimum_size = Vector2(180, 90)
 layout_mode = 3
 anchors_preset = 0

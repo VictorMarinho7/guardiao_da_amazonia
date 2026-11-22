@@ -99,11 +99,12 @@ sprite_frames = SubResource("SpriteFrames_106rf")
 animation = &"move"
 
 [node name="TipBubble" type="PanelContainer" parent="." unique_id=1256714367]
+z_index = 10
 custom_minimum_size = Vector2(220, 0)
 offset_left = -110.0
-offset_top = -110.0
-offset_right = -70.0
-offset_bottom = -70.0
+offset_top = -85.0
+offset_right = 130.0
+offset_bottom = -42.0
 scale = Vector2(0.85, 0.85)
 mouse_filter = 2
 
@@ -118,7 +119,7 @@ theme_override_constants/margin_bottom = 8
 custom_minimum_size = Vector2(220, -1)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("18_6ty5d")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "Dica do Sauim"
 horizontal_alignment = 1
 vertical_alignment = 1

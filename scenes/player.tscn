@@ -28,7 +28,7 @@
 [ext_resource type="Texture2D" uid="uid://br20vogda0r65" path="res://assets/characters/player/walk_up/3.png" id="25_u2ulf"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_6jpmr"]
-radius = 8.062258
+radius = 8.006942
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_106rf"]
 animations = [{
@@ -158,6 +158,7 @@ collision_mask = 2
 shape = SubResource("CircleShape2D_j5e2u")
 
 [node name="InteractionHint" type="Label" parent="." unique_id=1052151319]
+visible = false
 offset_left = -52.0
 offset_top = -15.0
 offset_right = 8.0

@@ -122,9 +122,9 @@ func update_responsive_layout() -> void:
 	return_button.add_theme_font_size_override("font_size", 14)
 	close_button.add_theme_font_size_override("font_size", 14)
 
-	return_button.add_theme_font_size_override("font_size", 13)
-	close_button.add_theme_font_size_override("font_size", 13)
-	inventory_label.add_theme_font_size_override("font_size", 13)
+	return_button.add_theme_font_size_override("font_size", 22)
+	close_button.add_theme_font_size_override("font_size", 22)
+	inventory_label.add_theme_font_size_override("font_size", 22)
 
 	# Adia até os containers concluírem a distribuição do espaço.
 	call_deferred("_layout_foods")

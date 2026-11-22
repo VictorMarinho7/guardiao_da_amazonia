@@ -14,7 +14,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
-size = Vector2(9.25, 10)
+size = Vector2(9.25, 9)
 
 [node name="Flor1" type="Node2D" unique_id=1271467739]
 
@@ -26,5 +26,5 @@ sprite_frames = SubResource("SpriteFrames_106rf")
 animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2061996281]
-position = Vector2(-0.625, 8)
+position = Vector2(-1, 4.5)
 shape = SubResource("RectangleShape2D_106rf")

@@ -17,12 +17,12 @@ atlas = ExtResource("7_0mx33")
 region = Rect2(90, 0, 44, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6jpmr"]
-size = Vector2(110, 61)
+size = Vector2(110, 21.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
 
 [node name="FoodStallHortalicas" type="StaticBody2D" unique_id=1506693563]
-z_index = 1
+y_sort_enabled = true
 script = ExtResource("1_0mx33")
 category_name = "Hortaliças"
 available_foods = Array[ExtResource("2_bbfi1")]([ExtResource("3_6ioon"), ExtResource("4_py30v"), ExtResource("5_sdsv5"), ExtResource("6_k54k5")])
@@ -33,7 +33,7 @@ scale = Vector2(3, 3)
 texture = SubResource("AtlasTexture_hluqm")
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1277097711]
-position = Vector2(0, 38)
+position = Vector2(0, 18.25)
 shape = SubResource("RectangleShape2D_6jpmr")
 
 [node name="InteractionArea" type="Area2D" parent="." unique_id=152238638]

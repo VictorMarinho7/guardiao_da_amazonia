@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const GAME_FONT_PATH := "res://fonts/PixelifySans-VariableFont_wght.ttf"
 const BOOK_ICON_PATH := "res://assets/ui/icon_livro_glossario.svg"
+const PAUSE_ICON_PATH := "res://assets/ui/botao_configuracoes.png"
 const MAIN_MENU_PATH := "res://scenes/main_menu.tscn"
 const CATEGORY_ALL := "Todos"
 const CATEGORIES: Array[String] = [
@@ -75,12 +76,19 @@ func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+
 func _ready() -> void:
 	_game = get_parent()
+
 	if ResourceLoader.exists(GAME_FONT_PATH):
 		_font = load(GAME_FONT_PATH) as Font
+
 	_collect_foods()
 	_build_interface()
+
+	# Melhora a barra de rolagem no mobile.
+	_setup_glossary_scrollbar()
+
 	get_viewport().size_changed.connect(_update_responsive_layout)
 	_update_responsive_layout()
 
@@ -167,7 +175,7 @@ func _build_interface() -> void:
 	_book_button.anchor_right = 0.5
 	_book_button.offset_left = 112.0
 	_book_button.offset_right = 164.0
-	_book_button.offset_top = 12.0
+	_book_button.offset_top = 15.0
 	_book_button.offset_bottom = 64.0
 	if ResourceLoader.exists(BOOK_ICON_PATH):
 		_book_button.icon = load(BOOK_ICON_PATH) as Texture2D
@@ -177,17 +185,25 @@ func _build_interface() -> void:
 		_book_button.text = "L"
 
 	# Pausa: à esquerda do bloco do cronômetro, canto superior direito.
-	_pause_button = _button("II", _open_pause, false)
+	_pause_button = _button("", _open_pause, false)
 	_pause_button.name = "PauseButton"
 	_pause_button.tooltip_text = "Pausar jogo (Esc)"
-	_pause_button.custom_minimum_size = Vector2(52.0, 52.0)
+	_pause_button.custom_minimum_size = Vector2(60.0, 60.0)
+	_pause_button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_screen_root.add_child(_pause_button)
 	_pause_button.anchor_left = 1.0
 	_pause_button.anchor_right = 1.0
-	_pause_button.offset_left = -250.0
-	_pause_button.offset_right = -198.0
+	_pause_button.offset_left = -270.0
+	_pause_button.offset_right = -260.0
 	_pause_button.offset_top = 50.0
 	_pause_button.offset_bottom = 64.0
+	if ResourceLoader.exists(PAUSE_ICON_PATH):
+		_pause_button.icon = load(PAUSE_ICON_PATH) as Texture2D
+		_pause_button.expand_icon = true
+		_pause_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_pause_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		_pause_button.text = ""
 
 	_overlay = Control.new()
 	_overlay.name = "PauseOverlay"
@@ -239,10 +255,10 @@ func _build_pause_panel() -> void:
 
 func _build_glossary_panel() -> void:
 	var box := _panel_contents(_glossary_panel)
-	box.add_child(_label("GLOSSÁRIO DE ALIMENTOS", 27, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(_label("GLOSSÁRIO DE ALIMENTOS", 30, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	box.add_child(_label(
 		"Conheça os %d alimentos e compare suas condições no jogo." % _entries.size(),
-		15, COLOR_MUTED, HORIZONTAL_ALIGNMENT_CENTER
+		25, COLOR_MUTED, HORIZONTAL_ALIGNMENT_CENTER
 	))
 
 	var filters := HBoxContainer.new()
@@ -252,13 +268,25 @@ func _build_glossary_panel() -> void:
 	_category_filter = OptionButton.new()
 	_category_filter.custom_minimum_size.x = 206.0
 	_category_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_category_filter.add_theme_font_size_override("font_size", 22)
+	if _font != null:
+		_category_filter.add_theme_font_size_override("font_size", 22)
+		_category_filter.add_theme_font_override("font", _font)
 	_for_each_category(_category_filter)
 	_category_filter.item_selected.connect(_on_filters_changed)
 	filters.add_child(_category_filter)
+	var popup := _category_filter.get_popup()
+	if popup != null:
+		popup.add_theme_font_size_override("font_size", 22)
+		if _font != null:
+			popup.add_theme_font_override("font", _font)
 
 	_search_input = LineEdit.new()
 	_search_input.placeholder_text = "Buscar alimento..."
 	_search_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_search_input.add_theme_font_size_override("font_size", 22)
+	if _font != null:
+		_search_input.add_theme_font_override("font", _font)
 	_search_input.text_changed.connect(_on_search_changed)
 	filters.add_child(_search_input)
 
@@ -271,7 +299,7 @@ func _build_glossary_panel() -> void:
 	_foods_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_foods_list.custom_minimum_size = Vector2(260.0, 290.0)
 	_foods_list.fixed_icon_size = Vector2i(32, 32)
-	_foods_list.add_theme_font_size_override("font_size", 17)
+	_foods_list.add_theme_font_size_override("font_size", 25)
 	_foods_list.item_selected.connect(_on_food_selected)
 	content.add_child(_foods_list)
 
@@ -289,9 +317,9 @@ func _build_glossary_panel() -> void:
 	detail_box.add_theme_constant_override("separation", 7)
 	detail_margin.add_child(detail_box)
 
-	_food_title = _label("Selecione um alimento", 24, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	_food_title = _label("Selecione um alimento", 25, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	detail_box.add_child(_food_title)
-	_food_group = _label("", 15, COLOR_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	_food_group = _label("", 25, COLOR_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	detail_box.add_child(_food_group)
 
 	var comparisons := HBoxContainer.new()
@@ -300,25 +328,25 @@ func _build_glossary_panel() -> void:
 	detail_box.add_child(comparisons)
 
 	var proper_box := VBoxContainer.new()
-	proper_box.add_child(_label("PRÓPRIO (JOGO)", 13, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	proper_box.add_child(_label("PRÓPRIO (JOGO)", 20, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	_food_icon = _food_image()
 	proper_box.add_child(_food_icon)
 	comparisons.add_child(proper_box)
 
 	var spoiled_box := VBoxContainer.new()
-	spoiled_box.add_child(_label("IMPRÓPRIO (JOGO)", 13, Color("#F3B7A7"), HORIZONTAL_ALIGNMENT_CENTER))
+	spoiled_box.add_child(_label("IMPRÓPRIO (JOGO)", 16, Color("#F3B7A7"), HORIZONTAL_ALIGNMENT_CENTER))
 	_spoiled_icon = _food_image()
 	spoiled_box.add_child(_spoiled_icon)
 	comparisons.add_child(spoiled_box)
 
-	_food_description = _label("", 16, COLOR_MUTED)
+	_food_description = _label("", 25, COLOR_MUTED)
 	detail_box.add_child(_food_description)
-	_food_care = _label("", 16, COLOR_MUTED)
+	_food_care = _label("", 25, COLOR_MUTED)
 	detail_box.add_child(_food_care)
 
 	var note := _label(
 		"Atenção: o aspecto visual sozinho não garante que um alimento seja seguro. "
-		+ "O glossário usa exemplos ilustrativos do jogo.", 13, Color("#E8D1A5")
+		+ "O glossário usa exemplos ilustrativos do jogo.", 20, Color("#E8D1A5")
 	)
 	detail_box.add_child(note)
 	_add_spacer(box, 4.0)
@@ -328,7 +356,7 @@ func _build_glossary_panel() -> void:
 func _build_confirm_panel() -> void:
 	var box := _panel_contents(_confirm_panel)
 	box.add_child(_label("CONFIRMAR AÇÃO", 25, COLOR_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
-	box.add_child(_label("O progresso desta partida será perdido.", 17, COLOR_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(_label("O progresso desta partida será perdido.", 20, COLOR_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 	_add_spacer(box, 10)
 	box.add_child(_button("CANCELAR", _show_pause_panel))
 	box.add_child(_button("SIM, CONTINUAR", _execute_confirmed_action))
@@ -381,7 +409,7 @@ func _button(text_value: String, callback: Callable, wide: bool = true) -> Butto
 	button.custom_minimum_size = Vector2(0.0, 50.0)
 	if wide:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_font_size_override("font_size", 25)
 	if _font != null:
 		button.add_theme_font_override("font", _font)
 	button.add_theme_color_override("font_color", COLOR_TEXT)
@@ -420,6 +448,50 @@ func _add_spacer(parent: Control, height: float) -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(spacer)
 
+
+# =========================================================
+# BARRA DE ROLAGEM DO GLOSSARIO — MOBILE
+# =========================================================
+
+func _setup_glossary_scrollbar() -> void:
+	if not is_instance_valid(_foods_list):
+		return
+
+	var v_scroll: VScrollBar = _foods_list.get_v_scroll_bar()
+	if v_scroll == null:
+		return
+
+	# Largura e area de toque maiores.
+	v_scroll.custom_minimum_size.x = 30.0
+
+	# Fundo da barra.
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#203129")
+	track.set_corner_radius_all(5)
+	track.content_margin_left = 15.0
+	track.content_margin_right = 15.0
+
+	# Pegador: largura maior e altura minima mais confortavel.
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = Color("#B28B55")
+	grabber.set_corner_radius_all(5)
+	grabber.content_margin_left = 15.0
+	grabber.content_margin_right = 15.0
+	grabber.content_margin_top = 35.0
+	grabber.content_margin_bottom = 35.0
+
+	# Estado ao passar o mouse.
+	var hover: StyleBoxFlat = grabber.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#D0A66A")
+
+	# Estado ao arrastar.
+	var pressed: StyleBoxFlat = grabber.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#F0C788")
+
+	v_scroll.add_theme_stylebox_override("scroll", track)
+	v_scroll.add_theme_stylebox_override("grabber", grabber)
+	v_scroll.add_theme_stylebox_override("grabber_highlight", hover)
+	v_scroll.add_theme_stylebox_override("grabber_pressed", pressed)
 
 func _update_responsive_layout() -> void:
 	if _pause_panel == null or _glossary_panel == null or _confirm_panel == null:

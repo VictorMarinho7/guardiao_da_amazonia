@@ -286,50 +286,51 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -34.5
-offset_right = 240.0
-offset_bottom = 234.5
+offset_left = -250.0
+offset_top = -60.0
+offset_right = 250.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
 [node name="StartButton" type="Button" parent="MenuContainer" unique_id=200134450]
-custom_minimum_size = Vector2(480, 85)
+custom_minimum_size = Vector2(500, 110)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
 theme_override_colors/font_pressed_color = Color(0.2, 0.13725491, 0.06666667, 1)
 theme_override_colors/font_hover_color = Color(0.2, 0.13725491, 0.06666667, 1)
 theme_override_fonts/font = ExtResource("4_tbmy8")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxTexture_106rf")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_amptk")
 theme_override_styles/hover = SubResource("StyleBoxTexture_shn1o")
 text = "▶ INICIAR JOGO"
 
 [node name="SettingsButton" type="Button" parent="MenuContainer" unique_id=536100835]
-custom_minimum_size = Vector2(0, 85)
+custom_minimum_size = Vector2(500, 110)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxTexture_du5x8")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_nj236")
 theme_override_styles/hover = SubResource("StyleBoxTexture_814ml")
 text = "⚙ CONFIGURAÇÕES"
 
 [node name="CreditsButton" type="Button" parent="MenuContainer" unique_id=411830354]
-custom_minimum_size = Vector2(0, 65)
+custom_minimum_size = Vector2(500, 110)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
 theme_override_colors/font_pressed_color = Color(0.2, 0.13725491, 0.06666667, 1)
 theme_override_colors/font_hover_color = Color(0.2, 0.13725491, 0.06666667, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxTexture_bko7p")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_ppmgh")
 theme_override_styles/hover = SubResource("StyleBoxTexture_kjgiv")
 text = "CRÉDITOS"
 
 [node name="CreditsPanel" type="PanelContainer" parent="." unique_id=612299159]
+visible = false
 custom_minimum_size = Vector2(540, 620)
 layout_mode = 1
 anchors_preset = 8
@@ -347,7 +348,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_l6cm7")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CreditsPanel" unique_id=61454046]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="CreditsTitle" type="Label" parent="CreditsPanel/VBoxContainer" unique_id=999700224]
 layout_mode = 2
@@ -359,7 +360,7 @@ horizontal_alignment = 1
 [node name="CreditsText" type="Label" parent="CreditsPanel/VBoxContainer" unique_id=1585234098]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 text = "GUARDIÃO DA AMAZÔNIA
 Aventura educativa em Pixel Art
 
@@ -402,10 +403,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -190.0
-offset_right = 240.0
-offset_bottom = 190.0
+offset_left = -294.0
+offset_top = -287.5
+offset_right = 294.0
+offset_bottom = 287.5
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -428,18 +429,19 @@ grow_vertical = 2
 texture = ExtResource("6_rtw2f")
 
 [node name="PanelFill" type="ColorRect" parent="SettingsPanel" unique_id=398181622]
-layout_mode = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 478.0
-offset_bottom = 478.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.16470589, 0.105882354, 0.07058824, 0.10980392)
 
 [node name="SettingsTitle" type="Label" parent="SettingsPanel" unique_id=677280535]
 layout_mode = 0
-offset_left = 90.0
+offset_left = 127.0
 offset_top = -55.0
-offset_right = 408.0
+offset_right = 445.0
 offset_bottom = -10.0
 theme_override_font_sizes/font_size = 30
 text = "CONFIGURAÇÕES"
@@ -447,16 +449,16 @@ horizontal_alignment = 1
 
 [node name="MusicContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=2130795966]
 layout_mode = 1
-offset_left = 90.0
-offset_top = 78.0
-offset_right = 408.0
-offset_bottom = 150.0
+offset_left = 145.0
+offset_top = 90.0
+offset_right = 463.0
+offset_bottom = 170.0
 theme_override_constants/separation = 8
 
 [node name="MusicLabel" type="Label" parent="SettingsPanel/MusicContainer" unique_id=2101945707]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 30
 text = "MÚSICA"
 horizontal_alignment = 1
 
@@ -470,16 +472,16 @@ value = 70.0
 
 [node name="SfxContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=1169060805]
 layout_mode = 1
-offset_left = 90.0
-offset_top = 214.0
-offset_right = 408.0
-offset_bottom = 286.0
+offset_left = 143.0
+offset_top = 249.0
+offset_right = 461.0
+offset_bottom = 329.0
 theme_override_constants/separation = 8
 
 [node name="SfxLabel" type="Label" parent="SettingsPanel/SfxContainer" unique_id=1187151415]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.13725491, 0.06666667, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 30
 text = "EFEITOS SONOROS"
 horizontal_alignment = 1
 
@@ -493,13 +495,13 @@ value = 85.0
 
 [node name="BackContainer" type="CenterContainer" parent="SettingsPanel" unique_id=30457281]
 layout_mode = 1
-offset_left = 74.0
-offset_top = 345.0
-offset_right = 424.0
-offset_bottom = 425.0
+offset_left = 89.0
+offset_top = 397.0
+offset_right = 497.0
+offset_bottom = 483.0
 
 [node name="SettingsBackButton" type="Button" parent="SettingsPanel/BackContainer" unique_id=1516504831]
-custom_minimum_size = Vector2(350, 80)
+custom_minimum_size = Vector2(411, 91)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.94509804, 0.8117647, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.94509804, 0.8117647, 1)
@@ -567,7 +569,7 @@ stretch_mode = 5
 [node name="LoadingText" type="Label" parent="LoadingScreen/LoadingContainer/LoadingVBox" unique_id=918970311]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9411765, 0.80784315, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 25
 text = "Preparando sua aventura..."
 horizontal_alignment = 1
 
@@ -589,7 +591,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65882355, 0.78431374, 0.6862745, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "Uma aventura pela preservação da Amazônia"
 horizontal_alignment = 1
 autowrap_mode = 3

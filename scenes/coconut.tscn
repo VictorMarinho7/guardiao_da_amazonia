@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://b82em5esx566s"]
+
+[ext_resource type="Texture2D" uid="uid://bb626opbiqipg" path="res://assets/environment/coqueiro.png" id="1_qlbi3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_106rf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_qlbi3")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 0.5
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_106rf"]
+size = Vector2(14, 18.625)
+
+[node name="Coconut" type="Node2D" unique_id=1571071575]
+scale = Vector2(4, 4)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1723163387]
+position = Vector2(0, -40)
+sprite_frames = SubResource("SpriteFrames_106rf")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.045872886
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=160524122]
+position = Vector2(0, -40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1504388042]
+texture_filter = 1
+position = Vector2(-0.75, 37.9375)
+shape = SubResource("RectangleShape2D_106rf")

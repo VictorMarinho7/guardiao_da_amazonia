@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://kh82qi3tl0gb" path="res://scenes/speech_bubble.tscn" id="6_846g6"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pm32s"]
-radius = 21.587032
+radius = 14.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_t2aad"]
 radius = 26.076809
@@ -55,3 +55,13 @@ offset_left = -35.0
 offset_top = -120.0
 offset_right = 145.0
 offset_bottom = -30.0
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 10.0
+target_desired_distance = 8.0
+avoidance_enabled = true
+radius = 28.0
+neighbor_distance = 160.0
+max_neighbors = 8
+time_horizon_agents = 1.25
+max_speed = 120.0

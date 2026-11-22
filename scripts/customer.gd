@@ -59,12 +59,18 @@ enum State {
 
 @onready var speech_bubble: SpeechBubble = $SpeechBubble
 
+# INTEGRACAO NAVIGATIONAGENT2D - GUARDIAO
+@onready var navigation_agent: NavigationAgent2D = $NavigationAgent2D
+
 
 # =========================================================
 # ESTADO
 # =========================================================
 
 var wander_timeout: float = 0.0 # NOVO: Controla se o NPC ficou preso
+
+var _navigation_target_set: bool = false
+var _navigation_target: Vector2 = Vector2.ZERO
 
 var initial_spawn_position: Vector2 # NOVO: Guarda o local de origem
 
@@ -118,6 +124,17 @@ func _ready() -> void:
 	
 	initial_spawn_position = global_position # Salva onde ele foi colocado
 
+	# EVASAO ENTRE NPCS - GUARDIAO
+	# A prioridade do cliente ativo e maior; moradores cedem passagem.
+	navigation_agent.avoidance_enabled = true
+	navigation_agent.radius = 28.0
+	navigation_agent.neighbor_distance = 160.0
+	navigation_agent.max_neighbors = 8
+	navigation_agent.time_horizon_agents = 1.25
+	navigation_agent.max_speed = speed
+	navigation_agent.avoidance_priority = 0.35 if is_ambient else 0.85
+	navigation_agent.velocity_computed.connect(_on_navigation_velocity_computed)
+
 	if is_ambient:
 		# Se for figurante, já inicia o loop de passeio
 		wanders_left = randi_range(2, 5)
@@ -145,6 +162,14 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Mantem NPCs parados registrados na evasao como obstaculos moveis.
+	if current_state not in [
+		State.ENTERING,
+		State.GOING_TO_SERVICE,
+		State.WANDERING,
+		State.LEAVING
+	]:
+		navigation_agent.velocity = Vector2.ZERO
 	# Reduz o tempo de espera para uma nova conversa
 	if chat_cooldown > 0.0:
 		chat_cooldown -= delta
@@ -153,7 +178,7 @@ func _physics_process(delta: float) -> void:
 		State.ENTERING, State.GOING_TO_SERVICE:
 			# Clientes ativos seguem direto ao ponto reservado.
 			# Sem passeios ou conversas antes do pedido.
-			if global_position.distance_to(service_position) <= 4.0:
+			if global_position.distance_to(service_position) <= 12.0:
 				arrive_at_service()
 			else:
 				move_towards_position(service_position)
@@ -223,7 +248,7 @@ func _physics_process(delta: float) -> void:
 		State.LEAVING:
 			move_towards_position(exit_position)
 			
-			if global_position.distance_to(exit_position) <= 4.0:
+			if global_position.distance_to(exit_position) <= 12.0:
 				customer_exited.emit()
 				queue_free()
 
@@ -241,6 +266,7 @@ func start_customer_route(
 	exit: Vector2
 ) -> void:
 	global_position = entry
+	_navigation_target_set = false
 	service_position = service
 	exit_position = exit
 	
@@ -309,23 +335,53 @@ func start_wandering() -> void:
 func move_towards_position(
 	target: Vector2
 ) -> void:
-	var direction: Vector2 = \
-		global_position.direction_to(
-			target
-		)
+	# Aguarda a sincronizacao da NavigationRegion2D.
+	var nav_map: RID = navigation_agent.get_navigation_map()
+	if NavigationServer2D.map_get_iteration_id(nav_map) == 0:
+		velocity = Vector2.ZERO
+		navigation_agent.velocity = Vector2.ZERO
+		return
 
-	velocity = \
-		direction * speed
+	# Atualiza o destino apenas quando ele realmente mudar.
+	if not _navigation_target_set or _navigation_target.distance_squared_to(target) > 1.0:
+		_navigation_target_set = true
+		_navigation_target = target
+		navigation_agent.target_position = target
+
+	if navigation_agent.is_navigation_finished():
+		velocity = Vector2.ZERO
+		navigation_agent.velocity = Vector2.ZERO
+		play_animation(&"idle")
+		return
+
+	var next_point: Vector2 = navigation_agent.get_next_path_position()
+	var direction: Vector2 = global_position.direction_to(next_point)
 
 	if absf(direction.x) > 0.01:
-		client_sprite.flip_h = \
-			direction.x < 0.0
+		client_sprite.flip_h = direction.x < 0.0
 
-	play_animation(
-		&"walk_right"
-	)
+	play_animation(&"walk_right")
+	# Envia a velocidade desejada ao simulador de evasao.
+	# A movimentacao real acontece em velocity_computed.
+	navigation_agent.velocity = direction * speed
 
-	move_and_slide()
+
+func _on_navigation_velocity_computed(safe_velocity: Vector2) -> void:
+	# Estados parados nao podem ser movidos pelo simulador.
+	if current_state not in [
+		State.ENTERING,
+		State.GOING_TO_SERVICE,
+		State.WANDERING,
+		State.LEAVING
+	]:
+		velocity = Vector2.ZERO
+		return
+
+	velocity = safe_velocity
+	if velocity.length_squared() > 1.0:
+		move_and_slide()
+	else:
+		play_animation(&"idle")
 
 
 func arrive_at_service() -> void:

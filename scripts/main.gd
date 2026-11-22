@@ -36,6 +36,12 @@ var food_catalog: Array[FoodData] = []
 
 @export var low_time_warning: float = 60.0
 
+@export_range(0.5, 10.0, 0.1)
+var feedback_duration: float = 2.5
+
+var feedback_hide_timer: SceneTreeTimer = null
+var _feedback_token: int = 0
+
 
 # =========================================================
 # REAÇÕES DO JOGADOR
@@ -432,6 +438,24 @@ func validate_stall_references() -> void:
 			"StallFrutas não foi encontrada."
 		)
 
+func _show_feedback(is_correct: bool, duration: float = feedback_duration) -> void:
+	if not is_instance_valid(painel_feedback):
+		return
+
+	_feedback_token += 1
+	var current_token := _feedback_token
+
+	painel_feedback.modulate.a = 1.0
+	painel_feedback.exibir_resultado(is_correct)
+
+	await get_tree().create_timer(duration).timeout
+
+	if not is_inside_tree() or game_finished:
+		return
+	if current_token != _feedback_token:
+		return
+	if is_instance_valid(painel_feedback):
+		painel_feedback.hide()
 
 # =========================================================
 # CATÁLOGO DE ALIMENTOS
@@ -507,7 +531,7 @@ func _show_sauim_intro() -> void:
 		"Vamos começar pelos carboidratos! "
 		+ "Observe o pedido e selecione na mochila "
 		+ "os alimentos que deseja entregar.",
-		6.0,
+		10.0,
 		&"idle",
 		Sauim.PRIORITY_TIP
 	)
@@ -560,7 +584,7 @@ func update_mission_timer(
 					)
 				)
 				+ " segundos!",
-				4.0,
+				8.0,
 				&"alert",
 				Sauim.PRIORITY_URGENT
 			)
@@ -610,6 +634,7 @@ func finish_order_timer(customer: Customer, final_points: int) -> void:
 
 
 func clear_order_timer() -> void:
+	_feedback_token += 1
 	order_result_visible = false
 	current_order_points = 0
 	if is_instance_valid(painel_feedback):
@@ -905,7 +930,7 @@ func handle_correct_delivery(customer: Customer) -> void:
 	update_stage_progression()
 
 	score += earned_points
-	painel_feedback.exibir_resultado(true)
+	_show_feedback(true)
 	show_player_reaction(reaction_happy)
 	animate_reaction_success()
 	update_unfit_foods_progression()
@@ -927,7 +952,7 @@ func handle_incorrect_delivery(customer: Customer) -> void:
 	# Penalidade de um ponto de progresso, mínimo zero.
 	completed_orders = maxi(completed_orders - 1, 0)
 
-	painel_feedback.exibir_resultado(false)
+	_show_feedback(false)
 	show_player_reaction(reaction_confused)
 	animate_reaction_error()
 
@@ -984,7 +1009,7 @@ func handle_incorrect_delivery(customer: Customer) -> void:
 	if is_instance_valid(sauim):
 		sauim.show_tip(
 			warning_text,
-			6.0,
+			8.0,
 			&"alert",
 			Sauim.PRIORITY_URGENT
 		)
@@ -1052,7 +1077,7 @@ func show_sauim_progression_message() -> void:
 				sauim.show_tip(
 					"Novo desafio! Agora os pedidos combinam "
 					+ "carboidratos e proteínas.",
-					5.0,
+					7.0,
 					&"happy",
 					Sauim.PRIORITY_STAGE
 				)
@@ -1060,7 +1085,7 @@ func show_sauim_progression_message() -> void:
 				sauim.show_tip(
 					"Etapa 3! Agora os pedidos incluem alimentos "
 					+ "ricos em vitaminas e minerais.",
-					5.0,
+					7.0,
 					&"happy",
 					Sauim.PRIORITY_STAGE
 				)
@@ -1068,7 +1093,7 @@ func show_sauim_progression_message() -> void:
 				sauim.show_tip(
 					"Atenção! Alguns alimentos podem estar "
 					+ "impróprios para consumo.",
-					5.0,
+					7.0,
 					&"alert",
 					Sauim.PRIORITY_STAGE
 				)
@@ -1099,7 +1124,7 @@ func show_sauim_progression_message() -> void:
 	last_sauim_tip = selected_tip
 	sauim.show_tip(
 		selected_tip,
-		4.5,
+		7.5,
 		&"happy",
 		Sauim.PRIORITY_TIP
 	)
@@ -1195,7 +1220,7 @@ func update_sauim_stall_tips(delta: float) -> void:
 	reset_sauim_stall_candidate()
 	sauim.show_tip(
 		tip_text,
-		4.5,
+		7.5,
 		&"idle",
 		Sauim.PRIORITY_TIP
 	)
